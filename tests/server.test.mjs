@@ -28,3 +28,31 @@ test('local demo HTTP flow',async()=>{
  assert.equal((await fetch(base,{method:'POST'})).status,405);
  }finally{await new Promise(resolve=>s.close(resolve));}
 });
+
+test('education serves local Lucide assets and license with restrictive page CSP',async()=>{
+ const server=createDemoServer();
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ try {
+  const base='http://127.0.0.1:'+server.address().port;
+  const page=await fetch(base+'/education/');
+  assert.match(page.headers.get('content-security-policy'),/img-src 'self'/);
+  const html=await page.text();
+  const icons=[...html.matchAll(/<img src="(\.\/lucide\/[^"]+)" alt=""/g)];
+  assert.equal(icons.length,5);
+  for (const [,path] of icons) {
+   const icon=await fetch(new URL(path,base+'/education/'));
+   assert.equal(icon.status,200);
+   assert.match(icon.headers.get('content-type'),/^image\/svg\+xml/);
+   const svg=await icon.text();
+   assert.match(svg,/<svg[\s\S]+viewBox="0 0 24 24"/);
+   assert.doesNotMatch(svg,/<script|<foreignObject|\b(?:href|onload)=/i);
+  }
+  assert.match(html,/href="\.\/lucide\/LICENSE"/);
+  const license=await (await fetch(base+'/education/lucide/LICENSE')).text();
+  assert.match(license,/ISC License/);
+  assert.match(license,/Cole Bemis/);
+  assert.equal((await fetch(base+'/education/lucide/unknown.svg')).status,404);
+ } finally {
+  await new Promise(resolve=>server.close(resolve));
+ }
+});

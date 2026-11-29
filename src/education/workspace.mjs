@@ -53,6 +53,12 @@ function resetEvaluation(){
   evaluationForm.elements.day.value = today();
   evaluationForm.querySelector('button').textContent = '평가 저장';
 }
+function showMetric(id, value, text) {
+  node(id).textContent = text;
+  const meter = node(id + '-meter');
+  meter.hidden = value === null;
+  meter.value = value ?? 0;
+}
 function render() {
   const query = node('search').value.trim();
   populate(node('students'),state.students.filter(student => String(student.number).includes(query)).map(student => [student.id,label(student)]));
@@ -69,10 +75,11 @@ function render() {
   const dates = result.hasComparison ? formatDay(result.report.from) + ' → ' + formatDay(result.report.to)
     : result.latest.size ? '최근 평가 ' + formatDay(result.report.to) : '평가 기록 없음';
   node('report-context').textContent = label(student) + ' · ' + courses[course].name + ' · ' + dates;
-  node('before').textContent = result.hasComparison ? before.percent + '%' : '비교 기록 없음';
-  node('after').textContent = result.latest.size ? after.percent + '%' : '미평가';
+  showMetric('before',result.hasComparison ? before.percent : null,result.hasComparison ? before.percent + '%' : '비교 기록 없음');
+  showMetric('after',result.latest.size ? after.percent : null,result.latest.size ? after.percent + '%' : '미평가');
   const achieved = result.goals.filter(goal => goal.achieved).length;
-  node('completion').textContent = result.goals.length ? Math.round(100 * achieved / result.goals.length) + '% (' + achieved + '/' + result.goals.length + ')' : '목표 없음';
+  const completion = result.goals.length ? Math.round(100 * achieved / result.goals.length) : null;
+  showMetric('completion',completion,completion === null ? '목표 없음' : completion + '% (' + achieved + '/' + result.goals.length + ')');
   rowList(node('skills'),entries,([code,name]) => makeTextRow(name + ' · ' + (ratings[result.latest.get(code)] ?? '미평가')),'기술 없음');
   rowList(node('goals'),result.goals,goal => makeTextRow(courses[course].skills[goal.skill] + ' · ' + goal.due + ' · ' + (goal.achieved ? '달성' : goal.due < today() ? '기한 지남' : '진행 중')),'설정된 목표가 없습니다.');
   rowList(node('evaluations'),result.evaluations,record => {

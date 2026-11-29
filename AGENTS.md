@@ -18,3 +18,7 @@ For every development, research and evaluation batch cross-check claims against 
 
 ## Premium sports product quality
 Benchmark relevant competitors using dated official sources and distinguish hands-on evidence from marketing claims. Evaluate workflows, mobile usability, typography, information hierarchy, accessibility, report content and print fidelity together. Maintain original PILSAL visual identity; use sports and performance products as inspiration without copying assets. Require actual rendered screenshots and print previews before claiming premium design. Prioritize integrated usable workflows over isolated helpers. Record baseline, revised evidence and remaining gaps. No paid services or production deployment.
+
+
+## Open-source adoption
+Before implementing a new feature, compare adaptation of an existing program, integration of a focused library or component, and custom development. Consider maintenance, supported platforms, dependency exposure, deployment cost and existing data compatibility. Check the actual release, source, license, notices, issues and executable validation before integrating. Track each adopted version and modification in THIRD_PARTY.md and distribute required notices with the output. Check fonts, media, model weights and data independently. Obtain approval before adoption that imposes material source disclosure or incurs cost. Prefer existing application logic for PILSAL curriculum, assessment and coaching policy.

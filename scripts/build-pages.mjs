@@ -18,7 +18,9 @@ try {
  for (const [name] of educationAssets) {
   const response = await fetch(base + '/education/' + name);
   if (!response.ok) throw Error('Build failed: ' + name);
-  await writeFile('dist/education/' + name, Buffer.from(await response.arrayBuffer()));
+  const destination = 'dist/education/' + name;
+  await mkdir(destination.slice(0,destination.lastIndexOf('/')),{recursive:true});
+  await writeFile(destination, Buffer.from(await response.arrayBuffer()));
  }
  await writeFile('dist/.nojekyll','');
 } finally {await new Promise(resolve=>server.close(resolve));}
