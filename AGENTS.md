@@ -1,0 +1,2 @@
+# Development rules
+Read README and TEST_PLAN before changes. Preserve production and existing data. No paid services, secrets or personal data in Git. Use synthetic fixtures. Diagnose failures, change approach and rerun tests. Report actual results; never label untested functionality complete. AI recommendations require human review for consequential decisions. No autonomous production deployment until release gates pass.
