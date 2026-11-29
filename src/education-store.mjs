@@ -5,7 +5,8 @@ export const courses = {
   sparring: { name: '합기도 대련', skills: { distance:'거리 조절', movement:'이동과 균형', reaction:'신호 반응' } }
 };
 export const ratings = { new:'입문', practice:'연습 중', mastered:'숙련' };
-export const emptyEducation = () => ({ version:1, students:[], evaluations:[], goals:[] });
+export const sessionTypes = {training:'수련', assessment:'평가 예정', team:'선수팀 훈련'};
+export const emptyEducation = () => ({ version:1, students:[], evaluations:[], goals:[], sessions:[] });
 const fail = message => { throw new Error(message); };
 const owns = (object, key) => typeof key === 'string' && Object.hasOwn(object, key);
 const id = value => typeof value === 'string' && /^[a-z0-9-]{1,64}$/.test(value);
@@ -46,6 +47,14 @@ export function restoreEducation(input) {
     unique('goal:' + row.id);
     unique(JSON.stringify([row.student,row.course,row.skill]));
     result.goals.push({ id:row.id, student:row.student, course:row.course, skill:row.skill, due:row.due });
+  }
+  const sessions = raw.sessions === undefined ? [] : raw.sessions;
+  if (!Array.isArray(sessions)) fail('일정 데이터 형식을 확인해 주세요.');
+  for (const row of sessions) {
+    if (!id(row?.id) || !owns(courses,row.course) || !owns(sessionTypes,row.type) || !date(row.day)) fail('일정 날짜와 유형을 확인해 주세요.');
+    unique('session:' + row.id);
+    unique(JSON.stringify([row.course,row.type,row.day]));
+    result.sessions.push({ id:row.id, course:row.course, type:row.type, day:row.day });
   }
   return result;
 }

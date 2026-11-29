@@ -14,3 +14,12 @@ label{display:block;margin-bottom:10px;font-size:.92rem}input,select,button{font
 .metrics meter::-moz-meter-bar{background:var(--accent)}
 footer{margin-top:20px;font-size:.85rem}footer a{color:var(--muted);text-underline-offset:4px}
 @media print{footer,#report .with-icon img{display:none}}
+.schedule{margin-top:20px}.schedule-layout{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr);gap:24px}
+.calendar-navigation button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#calendar{--fc-border-color:#494b52;--fc-page-bg-color:#1c1d21;--fc-neutral-bg-color:#272830;--fc-list-event-hover-bg-color:#31323c;--fc-today-bg-color:#412128;--fc-event-text-color:#fff;--fc-event-border-color:transparent;font-size:.9rem}
+#calendar .event-sessions{--fc-event-bg-color:#a9263d;--fc-event-border-color:#a9263d}
+#calendar .event-evaluations{--fc-event-bg-color:#37569b;--fc-event-border-color:#37569b}
+#calendar .event-goals{--fc-event-bg-color:#256752;--fc-event-border-color:#256752}
+#calendar .fc-event{cursor:pointer}#calendar-detail{margin-top:10px;color:var(--muted)}
+@media(max-width:650px){.schedule-layout{grid-template-columns:1fr;gap:14px}#calendar{font-size:.8rem}}
+@media print{.schedule{display:none}}

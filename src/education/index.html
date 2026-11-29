@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>교육 관리 | PILSAL NEXT OS</title>
-<link rel="stylesheet" href="./workspace.css?v=lucide1">
-<script type="module" src="./workspace.mjs?v=lucide1"></script>
+<link rel="stylesheet" href="./workspace.css?v=calendar1">
+<script defer src="./fullcalendar/index.global.min.js"></script>
+<script type="module" src="./workspace.mjs?v=calendar1"></script>
 </head>
 <body>
-<header><nav aria-label="주 메뉴"><a href="../">PILSAL NEXT OS</a><strong>교육 관리</strong></nav></header>
+<header><nav aria-label="주 메뉴"><a href="../">PILSAL NEXT OS</a><strong>교육 관리</strong><a href="#schedule">수련 일정</a></nav></header>
 <main>
 <section class="intro"><h1>교육 관리</h1><p>가상 데이터 전용. 이 브라우저에만 저장됩니다. 서버 데이터베이스와 기기 간 동기화는 제공되지 않습니다.</p></section>
 <p id="notice" role="status" aria-live="polite"></p>
@@ -54,9 +55,31 @@
 <button id="print" type="button" class="secondary with-icon"><img src="./lucide/printer.svg" alt="" width="18" height="18">결과지 인쇄 / PDF</button>
 </div>
 </div>
+<section class="panel schedule" id="schedule" aria-labelledby="schedule-title">
+<h2 id="schedule-title">수련 일정</h2>
+<div class="schedule-layout">
+<form id="session-form">
+<h3 id="session-heading">일정 등록</h3>
+<label>일정 과정<select name="course" required></select></label>
+<label>일정 유형<select name="type" required></select></label>
+<label>일정 날짜<input name="day" type="date" required></label>
+<div class="actions"><button>일정 저장</button><button type="button" id="new-session" class="secondary">새 일정</button></div>
+</form>
+<div>
+<label>일정 표시<select id="calendar-filter"><option value="all">전체 기록</option><option value="sessions">수련 일정</option><option value="evaluations">완료 평가</option><option value="goals">목표 기한</option></select></label>
+<div class="calendar-navigation actions" aria-label="일정 탐색">
+<button type="button" class="secondary" id="calendar-prev">이전</button><button type="button" class="secondary" id="calendar-today">오늘</button><button type="button" class="secondary" id="calendar-next">다음</button>
+<button type="button" class="secondary" id="calendar-month" aria-pressed="true">월간</button><button type="button" class="secondary" id="calendar-list" aria-pressed="false">목록</button>
+</div>
+<h3 id="calendar-period" aria-live="polite"></h3>
+<div id="calendar" aria-label="수련 일정표"></div>
+<p id="calendar-detail" role="status"></p>
+</div>
+</div>
+</section>
 <section class="panel backup"><h2 class="with-icon"><img src="./lucide/archive.svg" alt="" width="22" height="22">백업 및 복원</h2><p>복원하면 이 브라우저의 가상 기록이 백업 파일의 내용으로 교체됩니다.</p>
 <div class="actions"><button id="export" type="button">백업 다운로드</button><label>백업 파일<input id="import" type="file" accept=".json,application/json"></label></div>
 <div id="restore-preview" hidden><p id="restore-summary"></p><div class="actions"><button id="restore" type="button">백업으로 교체</button><button id="cancel-restore" type="button" class="secondary">취소</button></div></div>
 </section>
-<footer><a href="./lucide/LICENSE">오픈소스 라이선스 · Lucide</a></footer>
+<footer><a href="./lucide/LICENSE">오픈소스 라이선스 · Lucide</a> · <a href="./fullcalendar/LICENSE.txt">FullCalendar MIT</a></footer>
 </main></body></html>

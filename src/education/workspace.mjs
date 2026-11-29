@@ -1,4 +1,5 @@
-import {courses, ratings, emptyEducation, restoreEducation, saveEducation, analyzeEducation} from './education-store.mjs';
+import {courses, ratings, emptyEducation, restoreEducation, saveEducation, analyzeEducation} from './education-store.mjs?v=calendar1';
+import {calendarEvents, createSchedule} from './calendar.mjs';
 
 const key = 'pilsal.synthetic.education.v1';
 const node = id => document.getElementById(id);
@@ -8,6 +9,7 @@ const label = student => '가상 수련생 #' + student.number;
 const studentForm = node('student-form');
 const evaluationForm = node('evaluation-form');
 const goalForm = node('goal-form');
+let schedule;
 const coursePicker = node('course');
 let state = emptyEducation();
 let raw = null;
@@ -64,6 +66,7 @@ function render() {
   populate(node('students'),state.students.filter(student => String(student.number).includes(query)).map(student => [student.id,label(student)]));
   node('students').value = selected;
   const student = state.students.find(row => row.id === selected);
+  schedule?.refresh();
   node('education-panel').hidden = !student;
   if (!student) return;
   const course = coursePicker.value;
@@ -178,7 +181,7 @@ node('import').onchange = safely(async event => {
   const content = await file.text();
   if (sequence !== importSequence) return;
   pendingRestore = restoreEducation(content);
-  node('restore-summary').textContent = `수련생 ${pendingRestore.students.length}명 · 평가 ${pendingRestore.evaluations.length}건 · 목표 ${pendingRestore.goals.length}건`;
+  node('restore-summary').textContent = `수련생 ${pendingRestore.students.length}명 · 평가 ${pendingRestore.evaluations.length}건 · 목표 ${pendingRestore.goals.length}건 · 일정 ${pendingRestore.sessions.length}건`;
   node('restore-preview').hidden = false;
 });
 node('cancel-restore').onclick = cancelRestore;
@@ -197,4 +200,10 @@ try {
   raw = read();
   if (raw !== null) state = restoreEducation(raw);
 } catch { notice('저장 기록을 읽지 못했습니다. 검증된 백업 파일로 복원할 수 있습니다.'); }
+schedule = createSchedule({
+  node, today, notice, safely,
+  events: () => calendarEvents(state,selected),
+  currentSession: id => state.sessions.find(session => session.id === id),
+  save: session => persist(previous => saveEducation(previous,'sessions',session))
+});
 select(state.students[0]?.id ?? '');

@@ -53,7 +53,7 @@ for (const count of [1,10,50,100,300,500,1000]) {
     const goals = students.map((entry,i) => ({...goal,id:'goal-'+i,student:entry.id}));
     const fixture = {version:1,students,evaluations,goals};
     const recovered = restoreEducation(JSON.stringify(fixture));
-    assert.deepEqual(recovered,fixture);
+    assert.deepEqual(recovered,{...fixture,sessions:[]});
     for (const [i,entry] of students.entries()) {
       const result = analyzeEducation(recovered,entry.id,'basics',asOf);
       const expected = i%7 !== 0 && i%3 === 0;

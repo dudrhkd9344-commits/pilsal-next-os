@@ -40,7 +40,7 @@ export function createDemoServer(){
   }
   const asset = path.startsWith('/education/') && educationAssets.get(path.slice('/education/'.length) || 'index.html');
   if (asset) {
-   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
    res.writeHead(200,{'Content-Type':asset.type});
    return res.end(asset.content);
   }

@@ -22,3 +22,5 @@ Benchmark relevant competitors using dated official sources and distinguish hand
 
 ## Open-source adoption
 Before implementing a new feature, compare adaptation of an existing program, integration of a focused library or component, and custom development. Consider maintenance, supported platforms, dependency exposure, deployment cost and existing data compatibility. Check the actual release, source, license, notices, issues and executable validation before integrating. Track each adopted version and modification in THIRD_PARTY.md and distribute required notices with the output. Check fonts, media, model weights and data independently. Obtain approval before adoption that imposes material source disclosure or incurs cost. Prefer existing application logic for PILSAL curriculum, assessment and coaching policy.
+
+For product acceleration evaluate complete deployable applications first, then complete functional modules, then frameworks/components, then custom implementation. Prefer incremental migration with compatibility checks for existing exports. Select work by completed operational flows and verified usability.
