@@ -24,6 +24,7 @@ export function dashboard(students) {
 <body class="app-shell">
 <aside class="rail"><a class="wordmark" href="./"><span class="wordmark-mark" aria-hidden="true">P</span><span>PILSAL<small>NEXT OS</small></span></a>
 <nav aria-label="주 메뉴">
+<a href="./education/command.html">업무 명령</a>
 <a href="#overview" aria-current="page"><img alt="" src="./education/lucide/chart-no-axes-combined.svg">교육 현황</a>
 <a href="./education/"><img alt="" src="./education/lucide/clipboard-check.svg">교육 관리</a>
 <a href="#students"><img alt="" src="./education/lucide/user-round.svg">수련생 성장</a>
@@ -32,7 +33,7 @@ export function dashboard(students) {
 <main class="content" id="overview">
 <div class="topline"><span class="kicker">PILSAL PERFORMANCE</span><span class="environment">공개 검증 · 가상 데이터</span></div>
 <header class="performance-hero">
-<div><p class="kicker">교육 현황</p><h1>교육 대시보드</h1><p>기술 평가 결과를 비교하고 다음 수련 목표를 확인하세요.</p><a class="action" href="./education/">교육 관리 열기 <span aria-hidden="true">↗︎</span></a></div>
+<div><p class="kicker">교육 현황</p><h1>교육 대시보드</h1><p>일정과 평가를 저장하고 수련생별 성장 기록을 확인하세요.</p><a class="action" href="./education/command.html">업무 명령 시작 <span aria-hidden="true">↗︎</span></a></div>
 <div class="hero-stat"><strong>${average === null ? '—' : average + '%'}</strong><span>평가 대상의 현재 평균 숙련도</span></div>
 </header>
 <dl class="overview-stats">

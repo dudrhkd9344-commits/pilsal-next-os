@@ -1,4 +1,4 @@
-import {courses, ratings, sessionTypes} from './education-store.mjs?v=calendar1';
+import {courses, ratings, sessionTypes} from './education-store.mjs?v=command1';
 
 export function calendarEvents(state, student) {
   const showStudent = row => row.student === student;
@@ -47,10 +47,12 @@ export function createSchedule({node,today,notice,safely,events,currentSession,s
     detail.textContent = '일정표를 불러오지 못했습니다. 새로고침해 주세요.';
     return {refresh};
   }
+  const requestedDay = new URLSearchParams(location.search).get('date');
+  const initialDay = requestedDay && /^\d{4}-\d{2}-\d{2}$/.test(requestedDay) && new Date(requestedDay).toJSON()?.slice(0,10) === requestedDay ? requestedDay : today();
   const narrow = matchMedia('(max-width: 650px)').matches;
   calendar = new Calendar(node('calendar'), {
     initialView:narrow ? 'listMonth' : 'dayGridMonth',
-    initialDate:today(),
+    initialDate:initialDay,
     headerToolbar:false,
     locale:'ko',
     firstDay:1,

@@ -1,4 +1,4 @@
-import {courses,sessionTypes,restoreEducation} from './education-store.mjs?v=calendar1';
+import {courses,sessionTypes,restoreEducation} from './education-store.mjs?v=command1';
 
 const list = document.querySelector('#today-schedule');
 const date = document.querySelector('#today-date');

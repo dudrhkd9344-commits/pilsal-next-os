@@ -1,0 +1,17 @@
+.heading{margin-bottom:21px}.heading h1{font-size:clamp(2.25rem,5vw,3.9rem)}.heading p{margin-top:9px;color:var(--muted)}
+.command-layout{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(205px,1fr);gap:17px;align-items:start}
+.composer{display:flex;flex-direction:column;min-height:420px;overflow:hidden}
+#conversation{display:grid;align-content:start;gap:12px;padding:18px;min-height:210px;max-height:53vh;overflow:auto;overscroll-behavior:contain}
+.welcome{color:var(--muted)}.message{padding:11px 13px;max-width:95%;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.request{justify-self:end;background:var(--rail);color:var(--rail-text);border-radius:var(--radius)}
+.response{background:var(--canvas);border-inline-start:3px solid var(--accent);width:100%}
+.response ul,.history ul{margin:6px 0 0;padding-left:19px}.response li{margin-block:6px}.response a{color:var(--accent);font-weight:750}.response p{margin-top:3px}
+#command-form{margin-top:auto;border-top:1px solid var(--line);padding:14px 16px}
+#command-form label{display:block;font-weight:750}
+textarea{display:block;width:100%;resize:vertical;min-height:80px;margin-top:5px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--text);font:inherit;padding:10px}
+.submit-row{display:flex;align-items:center;justify-content:space-between;gap:7px 12px;margin-top:9px;flex-wrap:wrap}.submit-row small{color:var(--muted)}.submit-row button{border:0}.submit-row button:disabled{opacity:.65}
+.side{display:grid;gap:12px}.options,.history{padding:14px}.options h2,.history h2{font-size:1.16rem;margin-bottom:7px}
+.options button,.history button{display:block;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);padding:6px 0}
+.options button:hover,.history button:hover{color:var(--accent)}.history ul{font-size:.82rem;color:var(--muted);margin-bottom:7px}
+@media(max-width:820px){.command-layout{grid-template-columns:1fr}.composer{min-height:360px}.side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.side{grid-template-columns:1fr}#conversation{padding:12px}.submit-row button{flex:1 0 100%;justify-content:center}}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>업무 명령 | PILSAL NEXT OS</title>
+<link rel="stylesheet" href="./design.css?v=performance1"><link rel="stylesheet" href="./command.css">
+<script type="module" src="./theme.mjs"></script><script type="module" src="./command-ui.mjs"></script>
+</head><body class="app-shell">
+<aside class="rail"><a class="wordmark" href="../"><span class="wordmark-mark" aria-hidden="true">P</span><span>PILSAL<small>NEXT OS</small></span></a>
+<nav aria-label="주 메뉴"><a href="./command.html" aria-current="page">업무 명령</a><a href="../">교육 현황</a><a href="./">교육 관리</a><a href="./#schedule">수련 일정</a></nav>
+<div class="rail-footer"><button class="theme" type="button" data-theme-toggle hidden>다크 모드</button></div></aside>
+<main class="content">
+<div class="topline"><span class="kicker">PILSAL COMMAND CENTER</span><span class="environment">규칙 기반 · 가상 데이터</span></div>
+<header class="heading"><h1>업무 명령</h1><p>일정, 수련생 등록, 기술 평가와 결과지를 한곳에서 처리하세요.</p></header>
+<div class="command-layout">
+<section class="panel composer" aria-label="대화형 업무 입력">
+<div id="conversation" role="log" aria-label="업무 대화" aria-live="polite"><p class="welcome">한 번에 여러 업무를 입력하려면 줄을 나누거나 ‘그리고’로 연결하세요.</p></div>
+<form id="command-form">
+<label for="instruction">한국어 업무 지시</label>
+<textarea id="instruction" maxlength="1000" rows="3" required placeholder="예: 12월 4일부터 5일까지 선수팀 강화합숙이야."></textarea>
+<div class="submit-row"><small>스마트폰에서는 키보드의 음성 받아쓰기로 입력할 수 있습니다.</small><button class="action" id="execute">업무 실행</button></div>
+</form>
+</section>
+<aside class="side">
+<section class="panel options"><h2>지원하는 업무</h2>
+<button type="button" data-example="12월 4일부터 5일까지 선수팀 강화합숙이야.">합숙 일정 등록</button>
+<button type="button" data-example="매주 수요일은 호신술 수업 4주 등록">4주 반복 일정 생성</button>
+<button type="button" data-example="가상 수련생 301 12세 등록">가상 수련생 등록</button>
+<button type="button" data-example="가상 수련생 301 오늘 기본 자세 숙련 기록">기술 평가 기록</button>
+<button type="button" data-example="가상 수련생 301 기본 자세 목표 12월 20일까지 설정">교육 목표 설정</button>
+<button type="button" data-example="가상 수련생 301 기본기 성장 결과지">성장 결과지 초안</button>
+</section>
+<section class="panel history"><h2>최근 저장 이력</h2><ul id="history"></ul><button type="button" id="undo" hidden>마지막 저장 취소</button></section>
+</aside></div></main></body></html>

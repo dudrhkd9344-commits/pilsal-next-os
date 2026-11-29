@@ -5,7 +5,7 @@ export const courses = {
   sparring: { name: '합기도 대련', skills: { distance:'거리 조절', movement:'이동과 균형', reaction:'신호 반응' } }
 };
 export const ratings = { new:'입문', practice:'연습 중', mastered:'숙련' };
-export const sessionTypes = {training:'수련', assessment:'평가 예정', team:'선수팀 훈련'};
+export const sessionTypes = {training:'수련', assessment:'평가 예정', team:'선수팀 훈련', camp:'선수팀 강화합숙', selfdefense:'호신술 수업'};
 export const emptyEducation = () => ({ version:1, students:[], evaluations:[], goals:[], sessions:[] });
 const fail = message => { throw new Error(message); };
 const owns = (object, key) => typeof key === 'string' && Object.hasOwn(object, key);
@@ -55,6 +55,25 @@ export function restoreEducation(input) {
     unique('session:' + row.id);
     unique(JSON.stringify([row.course,row.type,row.day]));
     result.sessions.push({ id:row.id, course:row.course, type:row.type, day:row.day });
+  }
+  if (raw.commandHistory !== undefined) {
+    if (!Array.isArray(raw.commandHistory) || raw.commandHistory.length > 30) fail('업무 이력 형식을 확인해 주세요.');
+    result.commandHistory = raw.commandHistory.map(batch => {
+      if (!id(batch?.id) || !date(batch.day) || !Array.isArray(batch.rows) || batch.rows.length > 40 || !batch.rows.length) fail('업무 이력 형식을 확인해 주세요.');
+      unique('command:' + batch.id);
+      const rows = batch.rows.map(entry => {
+        if (!['students','evaluations','goals','sessions'].includes(entry?.collection) || !id(entry.row?.id)) fail('업무 이력의 기록을 확인해 주세요.');
+        // Project history rows to the same fixed fields as live records.
+        const fields = {
+          students:['id','number','age','joined'], evaluations:['id','student','course','skill','day','status'],
+          goals:['id','student','course','skill','due'], sessions:['id','course','type','day']
+        };
+        const row = Object.fromEntries(fields[entry.collection].map(field => [field,entry.row[field]]));
+        if (Object.values(row).some(value => !['string','number'].includes(typeof value))) fail('업무 이력의 기록을 확인해 주세요.');
+        return {collection:entry.collection,row};
+      });
+      return {id:batch.id,day:batch.day,rows,...(batch.undone === true ? {undone:true} : {})};
+    });
   }
   return result;
 }

@@ -1,5 +1,5 @@
-import {courses, ratings, emptyEducation, restoreEducation, saveEducation, analyzeEducation} from './education-store.mjs?v=calendar1';
-import {calendarEvents, createSchedule} from './calendar.mjs';
+import {courses, ratings, emptyEducation, restoreEducation, saveEducation, analyzeEducation} from './education-store.mjs?v=command1';
+import {calendarEvents, createSchedule} from './calendar.mjs?v=command1';
 
 const key = 'pilsal.synthetic.education.v1';
 const node = id => document.getElementById(id);
@@ -206,4 +206,9 @@ schedule = createSchedule({
   currentSession: id => state.sessions.find(session => session.id === id),
   save: session => persist(previous => saveEducation(previous,'sessions',session))
 });
-select(state.students[0]?.id ?? '');
+const target = new URLSearchParams(location.search);
+const requestedStudent = state.students.find(student=>String(student.number)===target.get('student'));
+const requestedCourse = target.get('course');
+if (requestedCourse && Object.hasOwn(courses,requestedCourse)) coursePicker.value = requestedCourse;
+select(requestedStudent?.id ?? state.students[0]?.id ?? '');
+if (location.hash === '#report') node('report').scrollIntoView();
