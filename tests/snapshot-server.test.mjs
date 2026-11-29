@@ -19,7 +19,7 @@ test('real HTTP auth, concurrent writes, role isolation, rollback, and file-back
   ].map(actor=>({...actor,token:randomBytes(32).toString('base64url')}));
   const config = actors.map(({dojo,role,token})=>({dojo,role,tokenHash:createHash('sha256').update(token).digest('hex')}));
   let store = openSnapshots(path);
-  const server = createSnapshotServer({read:(...args)=>store.read(...args),replace:(...args)=>store.replace(...args),restore:(...args)=>store.restore(...args),revisions:(...args)=>store.revisions(...args)},config);
+  const server = createSnapshotServer({read:(...args)=>store.read(...args),replace:(...args)=>store.replace(...args),restore:(...args)=>store.restore(...args),revisions:(...args)=>store.revisions(...args),isRevoked:id=>store.isRevoked(id),revoke:id=>store.revoke(id)},config);
   try {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     const origin = 'http://127.0.0.1:'+server.address().port;
@@ -62,8 +62,19 @@ test('real HTTP auth, concurrent writes, role isolation, rollback, and file-back
     assert.equal((await history(1)).status,403);
     assert.equal((await history(3)).status,403);
     assert.deepEqual(await (await history(0)).json(),{revisions:[3,2,1]});
+    const access = (actor,dojo='dojo-a',id) => fetch(base+dojo+'/access'+(id?'/'+id:''),{
+      method:id?'DELETE':'GET',headers:{authorization:'Bearer '+actors[actor].token}
+    });
+    assert.equal((await access(1)).status,403);
+    const {entries} = await (await access(0)).json();
+    assert.deepEqual(entries.map(entry=>entry.role),['coach','viewer']);
+    assert.equal((await access(3,'dojo-b',entries[0].id)).status,404);
+    assert.equal((await access(0,'dojo-a',entries[0].id)).status,200);
+    assert.equal((await call(1)).status,401);
     store.close();
     store=openSnapshots(path);
+    assert.equal((await call(1)).status,401);
+    assert.equal((await (await access(0)).json()).entries[0].revoked,true);
     assert.deepEqual(await (await call(2)).json(),{revision:3,document:first,role:'viewer'});
     assert.deepEqual(await (await call(3,'dojo-b')).json(),{revision:0,document:document([]),role:'owner'});
   } finally {

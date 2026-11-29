@@ -17,8 +17,8 @@ function closeSession() {
   element('file').value = '';
   element('token').value = '';
 }
-async function request(path = '',options = {}) {
-  const response = await fetch('/api/dojos/'+session.dojo+'/education'+path,{
+async function request(path = '',options = {},resource = 'education') {
+  const response = await fetch('/api/dojos/'+session.dojo+'/'+resource+path,{
     ...options,
     cache:'no-store',
     headers:{Authorization:'Bearer '+session.token,...options.headers}
@@ -41,11 +41,17 @@ async function refresh() {
   element('summary').textContent = '버전 '+latest.data.revision+' · '+summarize(latest.data.document);
   element('replace').hidden = latest.data.role === 'viewer';
   element('recover').hidden = true;
+  element('access').hidden = true;
   if (latest.data.role === 'owner') {
     const history = await request('/revisions');
     const versions = history.data.revisions.filter(revision=>revision !== latest.data.revision);
     element('revision').replaceChildren(...versions.map(version=>new Option('버전 '+version,version)));
     element('recover').hidden = !versions.length;
+    const {data} = await request('',{},'access');
+    const entries = data.entries.filter(entry=>!entry.revoked);
+    element('access-list').replaceChildren(...entries.map(entry=>new Option((entry.role==='coach'?'지도자':'조회 전용')+' · '+entry.id.slice(0,8),entry.id)));
+    element('revoke').disabled = !entries.length;
+    element('access').hidden = false;
   }
   element('records').hidden = false;
   status('최신 버전을 조회했습니다.');
@@ -102,11 +108,25 @@ element('recover').onsubmit = handle(()=>{
   if (!/^\d+$/.test(revision)) throw Error('복원할 버전을 선택하세요.');
   review('버전 '+revision+'의 내용을 새 버전으로 복원합니다.',{path:'/restore/'+revision,method:'POST'});
 });
+element('revoke').onclick = handle(()=>{
+  const entry = element('access-list').selectedOptions[0];
+  if (!entry) return;
+  pending = {accessId:entry.value};
+  element('proposal').textContent = entry.textContent+' 권한을 회수합니다. 현재 토큰은 다시 사용할 수 없습니다.';
+  element('approval').hidden = false;
+  element('approval').scrollIntoView({block:'nearest'});
+});
 element('cancel').onclick = handle(clearReview);
 element('apply').onclick = handle(async ()=>{
   const action = pending;
   clearReview();
   if (!action) return;
+  if (action.accessId) {
+    await request('/'+action.accessId,{method:'DELETE'},'access');
+    await refresh();
+    status('접속 권한을 회수했습니다.');
+    return;
+  }
   const saved = await request(action.path,{method:action.method,body:action.body,headers:{'If-Match':action.etag,...(action.body ? {'Content-Type':'application/json'} : {})}});
   try { await refresh(); }
   catch { status('버전 '+saved.data.revision+' 저장을 확인했습니다. 최신 화면을 다시 조회하세요.');return; }

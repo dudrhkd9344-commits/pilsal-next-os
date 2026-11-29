@@ -13,6 +13,7 @@ export function openSnapshots(path) {
   db.exec(`
     PRAGMA busy_timeout = 3000;
     PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS revoked_access (access_id TEXT PRIMARY KEY) STRICT;
     CREATE TABLE IF NOT EXISTS education_snapshots (
       dojo TEXT NOT NULL,
       revision INTEGER NOT NULL CHECK (revision > 0),
@@ -51,7 +52,11 @@ export function openSnapshots(path) {
     }
   }
 
+  const revoked = db.prepare('SELECT 1 FROM revoked_access WHERE access_id = ?');
+  const revoke = db.prepare('INSERT OR IGNORE INTO revoked_access (access_id) VALUES (?)');
   return {
+    isRevoked: id => Boolean(revoked.get(id)),
+    revoke: id => revoke.run(id),
     read,
     revisions:dojo=>list.all(dojo).map(row=>row.revision),
     replace:(dojo,revision,document)=>write(dojo,revision,document),

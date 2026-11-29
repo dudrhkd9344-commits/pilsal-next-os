@@ -20,7 +20,7 @@ function credentials(config) {
       || !['viewer','coach','owner'].includes(entry.role) || typeof entry.tokenHash !== 'string' || !/^[0-9a-f]{64}$/.test(entry.tokenHash)
       || used.has(entry.tokenHash)) throw Error('가상 도장 인증 설정의 형식 또는 중복을 확인하세요.');
     used.add(entry.tokenHash);
-    return {dojo:entry.dojo,role:entry.role,digest:Buffer.from(entry.tokenHash,'hex')};
+    return {dojo:entry.dojo,role:entry.role,id:digest('pilsal-access:'+entry.tokenHash).toString('hex'),digest:Buffer.from(entry.tokenHash,'hex')};
   });
 }
 
@@ -63,13 +63,27 @@ export function createSnapshotServer(store,config) {
         return;
       }
       const route = req.url.match(/^\/api\/dojos\/([a-z0-9-]{1,48})\/education(?:\/(revisions)|\/restore\/(\d{1,16}))?$/);
-      if (!route) return send(404,{error:'경로를 찾을 수 없습니다.'});
+      const access = req.url.match(/^\/api\/dojos\/([a-z0-9-]{1,48})\/access(?:\/([0-9a-f]{64}))?$/);
+      if (!route && !access) return send(404,{error:'경로를 찾을 수 없습니다.'});
       const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization ?? '')?.[1];
       const hash = token ? digest(token) : null;
       const principal = hash ? principals.find(entry=>timingSafeEqual(entry.digest,hash)) : null;
-      if (!principal) return send(401,{error:'인증이 필요합니다.'});
-      const [,dojo,revisions,restore] = route;
+      if (!principal || store.isRevoked(principal.id)) return send(401,{error:'인증이 필요합니다.'});
+      const [,dojo,revisions,restore] = route ?? access;
       if (dojo !== principal.dojo) return send(403,{error:'이 도장에 접근할 수 없습니다.'});
+      if (access) {
+        if (principal.role !== 'owner') return send(403,{error:'소유자만 접속 권한을 관리할 수 있습니다.'});
+        const entries = principals.filter(entry=>entry.dojo===dojo && entry.role!=='owner');
+        if (!access[2] && req.method==='GET') {
+          return send(200,{entries:entries.map(({id,role})=>({id,role,revoked:store.isRevoked(id)}))});
+        }
+        if (access[2] && req.method==='DELETE') {
+          if (!entries.some(entry=>entry.id===access[2])) return send(404,{error:'회수할 접속 권한을 찾을 수 없습니다.'});
+          store.revoke(access[2]);
+          return send(200,{revoked:true});
+        }
+        return send(405,{error:'요청 방식을 사용할 수 없습니다.'});
+      }
       if (revisions) {
         if (req.method !== 'GET') return send(405,{error:'요청 방식을 사용할 수 없습니다.'});
         if (principal.role !== 'owner') return send(403,{error:'이 작업의 권한이 없습니다.'});
@@ -82,7 +96,9 @@ export function createSnapshotServer(store,config) {
         const expected = revision(req.headers['if-match']);
         if (expected === null) return send(428,{error:'현재 백업 버전을 If-Match로 지정하세요.'});
         if (restore && (!Number.isSafeInteger(Number(restore)) || Number(restore)<1)) return send(404,{error:'백업 버전을 찾을 수 없습니다.'});
-        result = restore ? store.restore(dojo,expected,Number(restore)) : store.replace(dojo,expected,await body(req));
+        const document = restore ? undefined : await body(req);
+        if (store.isRevoked(principal.id)) return send(401,{error:'접속 권한이 회수되었습니다.'});
+        result = restore ? store.restore(dojo,expected,Number(restore)) : store.replace(dojo,expected,document);
       } else return send(405,{error:'요청 방식을 사용할 수 없습니다.'});
       res.setHeader('ETag','"'+result.revision+'"');
       return send(200,{...result,role:principal.role});
