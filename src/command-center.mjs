@@ -1,4 +1,4 @@
-import {courses,ratings,sessionTypes,saveEducation,restoreEducation,analyzeEducation} from './education-store.mjs?v=command1';
+import {courses,ratings,sessionTypes,saveEducation,restoreEducation,analyzeEducation} from './education-store.mjs?v=context2';
 
 const weekdays = '일월화수목금토';
 const addDays = (day, count) => new Date(Date.parse(day) + count * 86400000).toISOString().slice(0,10);
@@ -104,10 +104,10 @@ export function runCommand(state, input, {today,makeId}) {
   let next = state;
   const rows = [];
   const results = [];
-  const usedIds = new Set(['students','evaluations','goals','sessions','commandHistory'].flatMap(key=>(state[key] ?? []).map(row=>row.id)));
+  const usedIds = commandIds(state);
   const freshId = () => {
     const value = makeId();
-    if (typeof value !== 'string' || !/^[a-z0-9-]{1,64}$/.test(value) || usedIds.has(value)) error('새 기록의 식별자가 충돌했습니다. 변경은 저장되지 않았습니다.');
+    validateNewId(usedIds,value);
     usedIds.add(value);
     return value;
   };
@@ -123,7 +123,7 @@ export function runCommand(state, input, {today,makeId}) {
       continue;
     }
     const row = student ? {...step.row,student:student.id} : step.row;
-    const existing = next[kind].find(value=>duplicate(kind,value,row));
+    const existing = next[kind].find(value=>!value.cancelled && duplicate(kind,value,row));
     if (existing && !rowEqual(existing,row)) error('기존 기록과 값이 다릅니다. 교육 관리에서 현재 기록을 확인한 후 수정해 주세요.');
     if (!existing) {
       const saved = {id:freshId(),...row};
@@ -134,8 +134,19 @@ export function runCommand(state, input, {today,makeId}) {
     const href = kind === 'sessions' ? './?date=' + row.day + '#schedule' : './?student=' + (student?.number ?? row.number) + (row.course ? '&course=' + row.course : '') + '#evaluation';
     results.push({title,detail:existing ? '같은 기록이 이미 있습니다.' : collectionNames[kind] + ' 저장',href});
   }
-  if (rows.length) next = restoreEducation(JSON.stringify({...next,commandHistory:[...(next.commandHistory ?? []),{id:freshId(),day:today,rows}].slice(-30)}));
+  if (rows.length) next = recordCommand(next,rows,{today,makeId:freshId});
   return {state:next,results,count:rows.length};
+}
+
+const commandIds = state => new Set(['students','evaluations','goals','sessions','commandHistory'].flatMap(key=>(state[key] ?? []).map(row=>row.id)));
+function validateNewId(ids,value) {
+  if (typeof value !== 'string' || !/^[a-z0-9-]{1,64}$/.test(value) || ids.has(value)) error('새 기록의 식별자가 충돌했습니다. 변경은 저장되지 않았습니다.');
+}
+
+export function recordCommand(state,rows,{today,makeId}) {
+  const id = makeId();
+  validateNewId(commandIds(state),id);
+  return restoreEducation(JSON.stringify({...state,commandHistory:[...(state.commandHistory ?? []),{id,day:today,rows}].slice(-30)}));
 }
 
 export function undoCommand(state,batchId) {
@@ -143,10 +154,10 @@ export function undoCommand(state,batchId) {
   const last = history.findLast(batch=>!batch.undone);
   if (!last || last.id !== batchId) error('마지막으로 저장한 업무만 취소할 수 있습니다.');
   const next = {...state,commandHistory:history.map(batch=>batch === last ? {...batch,undone:true} : batch)};
-  for (const {collection,row} of [...last.rows].reverse()) {
+  for (const {collection,row,before} of [...last.rows].reverse()) {
     const existing = next[collection].find(value=>value.id === row.id);
-    if (!existing || !rowEqual(existing,row)) error('이후에 변경된 기록이 있어 안전하게 취소할 수 없습니다.');
-    next[collection] = next[collection].filter(value=>value.id !== row.id);
+    if (!existing || !rowEqual(existing,row) || !rowEqual(row,existing)) error('이후에 변경된 기록이 있어 안전하게 취소할 수 없습니다.');
+    next[collection] = before ? next[collection].map(value=>value.id === row.id ? before : value) : next[collection].filter(value=>value.id !== row.id);
   }
   try { return restoreEducation(JSON.stringify(next)); }
   catch { error('연결된 기록이 남아 있어 안전하게 취소할 수 없습니다.'); }

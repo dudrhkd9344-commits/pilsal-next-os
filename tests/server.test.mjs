@@ -7,7 +7,10 @@ test('local demo HTTP flow',async()=>{
  try{
  const base='http://127.0.0.1:'+s.address().port;
  const home=await fetch(base);assert.equal(home.status,200);
- const dashboard=await home.text();
+ const start=await home.text();
+ assert.match(start,/<h1>업무 명령<\/h1>/);
+ assert.match(start,/href="\.\/dashboard\.html"/);
+ const dashboard=await (await fetch(base+'/dashboard.html')).text();
  assert.match(dashboard,/교육 대시보드/);
  assert.match(dashboard,/<dd>3명<\/dd>/);
  assert.match(dashboard,/<dd>2명<\/dd>/);

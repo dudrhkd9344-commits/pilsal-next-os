@@ -10,6 +10,10 @@ try {
  for (const route of dashboardRoutes) {
   const response = await fetch(base + route);
   if (!response.ok) throw Error('Build failed: ' + route);
+  if (route === '/dashboard.html') {
+   await writeFile('dist/dashboard.html', await response.text());
+   continue;
+  }
   const directory = 'dist' + route;
   await mkdir(directory, {recursive:true});
   await writeFile(directory + 'index.html', await response.text());

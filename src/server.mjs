@@ -14,7 +14,7 @@ const students = [
  { name: '가상 수련생 B', slug: 'student-b', report: syntheticReport('student-b', 2, 4) },
  { name: '가상 수련생 C', slug: 'student-c', report: syntheticReport('student-c', 1, 1) }
 ];
-export const dashboardRoutes = ['/', ...students.map(({ slug }) => `/reports/${slug}/`)];
+export const dashboardRoutes = ['/','/dashboard.html', ...students.map(({ slug }) => `/reports/${slug}/`)];
 
 function syntheticReport(student, previous, current) {
  const events = skills.slice(0, current).map((skill, index) => ({
@@ -46,9 +46,13 @@ export function createDemoServer(){
   }
 
   const selected = students.find(({ slug }) => path === `/reports/${slug}/` || path === `/reports/${slug}`);
-  if (selected || path === '/') {
+  if (path === '/') {
+   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+   return res.end(educationAssets.get('command.html').content.toString().replace(/(href|src)="\.\//g,'$1="./education/').replace('href="../dashboard.html"','href="./dashboard.html"').replace('href="../"','href="./"'));
+  }
+  if (selected || path === '/dashboard.html') {
    res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
-   return res.end(selected ? reportPreview(selected.report, { name: selected.name, home: '../../' }) : dashboard(students));
+   return res.end(selected ? reportPreview(selected.report, { name: selected.name, home: '../../dashboard.html' }) : dashboard(students));
   }
   res.writeHead(404);res.end();
  });

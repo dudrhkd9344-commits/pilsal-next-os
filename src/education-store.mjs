@@ -10,6 +10,8 @@ export const emptyEducation = () => ({ version:1, students:[], evaluations:[], g
 const fail = message => { throw new Error(message); };
 const owns = (object, key) => typeof key === 'string' && Object.hasOwn(object, key);
 const id = value => typeof value === 'string' && /^[a-z0-9-]{1,64}$/.test(value);
+const clock = value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+const sessionDetails = ['start','end','lunchStart','lunchEnd','cancelled'];
 const date = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value)
   && value >= '1900-01-01' && value <= '2199-12-31' && new Date(value).toJSON()?.slice(0,10) === value;
 
@@ -53,8 +55,14 @@ export function restoreEducation(input) {
   for (const row of sessions) {
     if (!id(row?.id) || !owns(courses,row.course) || !owns(sessionTypes,row.type) || !date(row.day)) fail('일정 날짜와 유형을 확인해 주세요.');
     unique('session:' + row.id);
-    unique(JSON.stringify([row.course,row.type,row.day]));
-    result.sessions.push({ id:row.id, course:row.course, type:row.type, day:row.day });
+    if (row.cancelled !== undefined && typeof row.cancelled !== 'boolean') fail('일정 상태를 확인해 주세요.');
+    for (const [start,end] of [['start','end'],['lunchStart','lunchEnd']]) {
+      if ((row[start] !== undefined || row[end] !== undefined) && (!clock(row[start]) || !clock(row[end]) || row[start] >= row[end])) fail('일정 시간의 시작과 종료를 확인해 주세요.');
+    }
+    if (row.start && row.lunchStart && (row.lunchStart < row.start || row.lunchEnd > row.end)) fail('점심 시간은 훈련 시간 안에 있어야 합니다.');
+    if (!row.cancelled) unique(JSON.stringify([row.course,row.type,row.day]));
+    result.sessions.push({ id:row.id, course:row.course, type:row.type, day:row.day,
+      ...Object.fromEntries(sessionDetails.filter(field=>row[field] !== undefined).map(field=>[field,row[field]])) });
   }
   if (raw.commandHistory !== undefined) {
     if (!Array.isArray(raw.commandHistory) || raw.commandHistory.length > 30) fail('업무 이력 형식을 확인해 주세요.');
@@ -66,11 +74,17 @@ export function restoreEducation(input) {
         // Project history rows to the same fixed fields as live records.
         const fields = {
           students:['id','number','age','joined'], evaluations:['id','student','course','skill','day','status'],
-          goals:['id','student','course','skill','due'], sessions:['id','course','type','day']
+          goals:['id','student','course','skill','due'], sessions:['id','course','type','day',...sessionDetails]
         };
-        const row = Object.fromEntries(fields[entry.collection].map(field => [field,entry.row[field]]));
-        if (Object.values(row).some(value => !['string','number'].includes(typeof value))) fail('업무 이력의 기록을 확인해 주세요.');
-        return {collection:entry.collection,row};
+        const project = source => {
+          const keys = fields[entry.collection].filter(field=>source[field] !== undefined);
+          const row = Object.fromEntries(keys.map(field=>[field,source[field]]));
+          if (!id(row.id) || Object.values(row).some(value=>!['string','number','boolean'].includes(typeof value))) fail('업무 이력의 기록을 확인해 주세요.');
+          return row;
+        };
+        const row = project(entry.row);
+        if (entry.before !== undefined && (entry.collection !== 'sessions' || !entry.before || entry.before.id !== row.id)) fail('업무 변경 이력을 확인해 주세요.');
+        return {collection:entry.collection,row,...(entry.before === undefined ? {} : {before:project(entry.before)})};
       });
       return {id:batch.id,day:batch.day,rows,...(batch.undone === true ? {undone:true} : {})};
     });

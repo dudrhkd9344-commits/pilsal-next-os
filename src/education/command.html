@@ -1,21 +1,24 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>업무 명령 | PILSAL NEXT OS</title>
-<link rel="stylesheet" href="./design.css?v=performance1"><link rel="stylesheet" href="./command.css">
-<script type="module" src="./theme.mjs"></script><script type="module" src="./command-ui.mjs"></script>
+<link rel="stylesheet" href="./design.css?v=performance1"><link rel="stylesheet" href="./command.css?v=context2">
+<script type="module" src="./theme.mjs"></script><script type="module" src="./command-ui.mjs?v=context2"></script>
 </head><body class="app-shell">
 <aside class="rail"><a class="wordmark" href="../"><span class="wordmark-mark" aria-hidden="true">P</span><span>PILSAL<small>NEXT OS</small></span></a>
-<nav aria-label="주 메뉴"><a href="./command.html" aria-current="page">업무 명령</a><a href="../">교육 현황</a><a href="./">교육 관리</a><a href="./#schedule">수련 일정</a></nav>
+<nav aria-label="주 메뉴"><a href="./command.html" aria-current="page">업무 명령</a><a href="../dashboard.html">교육 현황</a><a href="./">교육 관리</a><a href="./#schedule">수련 일정</a></nav>
 <div class="rail-footer"><button class="theme" type="button" data-theme-toggle hidden>다크 모드</button></div></aside>
 <main class="content">
 <div class="topline"><span class="kicker">PILSAL COMMAND CENTER</span><span class="environment">규칙 기반 · 가상 데이터</span></div>
-<header class="heading"><h1>업무 명령</h1><p>일정, 수련생 등록, 기술 평가와 결과지를 한곳에서 처리하세요.</p></header>
+<header class="heading"><h1>업무 명령</h1><p>일정과 평가를 기록하세요. 같은 대화에서 일정의 시간과 공지 초안도 이어서 요청할 수 있습니다.</p></header>
 <div class="command-layout">
 <section class="panel composer" aria-label="대화형 업무 입력">
+<div class="chat-tools"><button type="button" id="new-chat">새 채팅</button><button type="button" id="local-model" hidden>기기 AI로 일정 해석</button></div>
 <div id="conversation" role="log" aria-label="업무 대화" aria-live="polite"><p class="welcome">한 번에 여러 업무를 입력하려면 줄을 나누거나 ‘그리고’로 연결하세요.</p></div>
+<section id="pending" hidden aria-label="실행 확인"><p id="pending-text"></p><div class="submit-row"><button class="action" type="button" id="approve">내용 확인 후 반영</button><button type="button" id="discard">닫기</button></div></section>
 <form id="command-form">
 <label for="instruction">한국어 업무 지시</label>
 <textarea id="instruction" maxlength="1000" rows="3" required placeholder="예: 12월 4일부터 5일까지 선수팀 강화합숙이야."></textarea>
+<div class="file-row"><label for="schedule-csv">가상 일정 CSV 첨부</label><input id="schedule-csv" type="file" accept=".csv,text/csv"></div>
 <div class="submit-row"><small>스마트폰에서는 키보드의 음성 받아쓰기로 입력할 수 있습니다.</small><button class="action" id="execute">업무 실행</button></div>
 </form>
 </section>
@@ -28,5 +31,6 @@
 <button type="button" data-example="가상 수련생 301 기본 자세 목표 12월 20일까지 설정">교육 목표 설정</button>
 <button type="button" data-example="가상 수련생 301 기본기 성장 결과지">성장 결과지 초안</button>
 </section>
+<section class="panel options"><h2>공지 작성 선호</h2><label for="notice-style">학부모 공지 문체</label> <select id="notice-style"><option value="formal">정중한 안내</option><option value="concise">간결한 안내</option></select></section>
 <section class="panel history"><h2>최근 저장 이력</h2><ul id="history"></ul><button type="button" id="undo" hidden>마지막 저장 취소</button></section>
 </aside></div></main></body></html>

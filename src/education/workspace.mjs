@@ -1,10 +1,10 @@
-import {courses, ratings, emptyEducation, restoreEducation, saveEducation, analyzeEducation} from './education-store.mjs?v=command1';
-import {calendarEvents, createSchedule} from './calendar.mjs?v=command1';
+import {courses, ratings, emptyEducation, restoreEducation, saveEducation, analyzeEducation} from './education-store.mjs?v=context2';
+import {calendarEvents, createSchedule} from './calendar.mjs?v=context2';
 
 const key = 'pilsal.synthetic.education.v1';
 const node = id => document.getElementById(id);
 const notice = message => { node('notice').textContent = message; };
-const today = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
+const today = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
 const label = student => '가상 수련생 #' + student.number;
 const studentForm = node('student-form');
 const evaluationForm = node('evaluation-form');

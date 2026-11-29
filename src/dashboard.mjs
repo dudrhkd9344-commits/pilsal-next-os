@@ -20,7 +20,7 @@ export function dashboard(students) {
   }).join('');
 
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PILSAL NEXT OS</title><link rel="stylesheet" href="./education/design.css?v=performance1"><link rel="stylesheet" href="./education/dashboard.css?v=performance1"><script type="module" src="./education/theme.mjs"></script><script type="module" src="./education/dashboard-today.mjs"></script></head>
+<title>PILSAL NEXT OS</title><link rel="stylesheet" href="./education/design.css?v=performance1"><link rel="stylesheet" href="./education/dashboard.css?v=performance1"><script type="module" src="./education/theme.mjs"></script><script type="module" src="./education/dashboard-today.mjs?v=context2"></script></head>
 <body class="app-shell">
 <aside class="rail"><a class="wordmark" href="./"><span class="wordmark-mark" aria-hidden="true">P</span><span>PILSAL<small>NEXT OS</small></span></a>
 <nav aria-label="주 메뉴">

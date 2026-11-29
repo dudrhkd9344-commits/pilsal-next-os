@@ -1,4 +1,4 @@
-import {courses, ratings, sessionTypes} from './education-store.mjs?v=command1';
+import {courses, ratings, sessionTypes} from './education-store.mjs?v=context2';
 
 export function calendarEvents(state, student) {
   const showStudent = row => row.student === student;
@@ -9,7 +9,7 @@ export function calendarEvents(state, student) {
   });
   const skillName = row => courses[row.course].skills[row.skill];
   return [
-    ...(state.sessions ?? []).map(row => event(row,'sessions',courses[row.course].name + ' · ' + sessionTypes[row.type],row.day)),
+    ...(state.sessions ?? []).filter(row=>!row.cancelled).map(row => event(row,'sessions',courses[row.course].name + ' · ' + sessionTypes[row.type] + (row.start ? ' · '+row.start+'–'+row.end : ''),row.day)),
     ...state.evaluations.filter(showStudent).map(row => event(row,'evaluations',skillName(row) + ' · ' + ratings[row.status],row.day)),
     ...state.goals.filter(showStudent).map(row => event(row,'goals',skillName(row) + ' · 목표 기한',row.due))
   ];
@@ -34,7 +34,7 @@ export function createSchedule({node,today,notice,safely,events,currentSession,s
   form.onsubmit = safely(async () => {
     const data = new FormData(form);
     const day = data.get('day');
-    await save({id:editing || crypto.randomUUID(),day,course:data.get('course'),type:data.get('type')});
+    await save({...currentSession(editing),id:editing || crypto.randomUUID(),day,course:data.get('course'),type:data.get('type')});
     reset(day);
     filter.value = 'all';
     refresh();
