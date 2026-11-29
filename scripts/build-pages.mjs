@@ -1,4 +1,5 @@
 import {createDemoServer,dashboardRoutes} from '../src/server.mjs';
+import {educationAssets} from '../src/education-assets.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {once} from 'node:events';
 const server=createDemoServer();
@@ -12,6 +13,12 @@ try {
   const directory = 'dist' + route;
   await mkdir(directory, {recursive:true});
   await writeFile(directory + 'index.html', await response.text());
+ }
+ await mkdir('dist/education',{recursive:true});
+ for (const [name] of educationAssets) {
+  const response = await fetch(base + '/education/' + name);
+  if (!response.ok) throw Error('Build failed: ' + name);
+  await writeFile('dist/education/' + name, Buffer.from(await response.arrayBuffer()));
  }
  await writeFile('dist/.nojekyll','');
 } finally {await new Promise(resolve=>server.close(resolve));}

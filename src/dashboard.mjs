@@ -47,7 +47,7 @@ details{border-top:1px solid #464751;margin-top:14px}summary{cursor:pointer;min-
 </style></head>
 <body>
 <header class="site-header"><div class="shell"><div class="brand">PILSAL <span>NEXT OS</span></div>
-<nav aria-label="주 메뉴"><a href="#overview">교육 현황</a><a href="#students">수련생 성장</a><a href="./reports/demo/">성장 결과지</a></nav></div></header>
+<nav aria-label="주 메뉴"><a href="#overview">교육 현황</a><a href="./education/">교육 관리</a><a href="#students">수련생 성장</a><a href="./reports/demo/">성장 결과지</a></nav></div></header>
 <main class="shell">
 <section id="overview" class="hero"><p>가상 데이터 · 공개 검증 환경</p><h1>교육 대시보드</h1><p>수련생별 기술 숙련도와 다음 교육 목표를 확인하세요.</p></section>
 <dl class="metrics">

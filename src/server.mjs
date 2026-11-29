@@ -1,3 +1,4 @@
+import {educationAssets} from './education-assets.mjs';
 import {createServer} from 'node:http';
 import {reportDraft} from './report-draft.mjs';
 import {dashboard} from './dashboard.mjs';
@@ -33,6 +34,17 @@ export function createDemoServer(){
   if(req.method!=='GET'){res.writeHead(405,{Allow:'GET'});return res.end();}
   if(req.url==='/health'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({status:'ok',mode:'synthetic-demo'}));}
   const path = req.url.split('?')[0];
+  if (path === '/education') {
+   res.writeHead(308,{Location:'/education/'});
+   return res.end();
+  }
+  const asset = path.startsWith('/education/') && educationAssets.get(path.slice('/education/'.length) || 'index.html');
+  if (asset) {
+   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+   res.writeHead(200,{'Content-Type':asset.type});
+   return res.end(asset.content);
+  }
+
   const selected = students.find(({ slug }) => path === `/reports/${slug}/` || path === `/reports/${slug}`);
   if (selected || path === '/') {
    res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교육 관리 | PILSAL NEXT OS</title>
+<link rel="stylesheet" href="./workspace.css">
+<script type="module" src="./workspace.mjs"></script>
+</head>
+<body>
+<header><nav aria-label="주 메뉴"><a href="../">PILSAL NEXT OS</a><strong>교육 관리</strong></nav></header>
+<main>
+<section class="intro"><h1>교육 관리</h1><p>가상 데이터 전용. 이 브라우저에만 저장됩니다. 서버 데이터베이스와 기기 간 동기화는 제공되지 않습니다.</p></section>
+<p id="notice" role="status" aria-live="polite"></p>
+<div class="layout">
+<aside class="panel">
+<h2>수련생</h2>
+<label>가상 번호 검색<input id="search" type="search" inputmode="numeric"></label>
+<label>수련생 선택<select id="students" size="5"></select></label>
+<form id="student-form">
+<h3 id="student-heading">가상 수련생 등록</h3>
+<label>가상 번호<input name="number" type="number" min="1" max="999999" required></label>
+<label>가상 나이<input name="age" type="number" min="5" max="99" required></label>
+<label>수련 시작일<input name="joined" type="date" required></label>
+<div class="actions"><button>수련생 저장</button><button type="button" id="new-student" class="secondary">새 수련생</button></div>
+</form>
+</aside>
+<div id="education-panel" class="panel" hidden>
+<h2 id="selected-name"></h2>
+<label>교육 과정<select id="course"></select></label>
+<div class="columns">
+<form id="evaluation-form">
+<h3>기술 평가</h3>
+<label>기술<select name="skill" required></select></label>
+<label>평가일<input name="day" type="date" required></label>
+<label>숙련 단계<select name="status" required></select></label>
+<div class="actions"><button>평가 저장</button><button type="button" class="secondary" id="new-evaluation">새 평가</button></div>
+</form>
+<form id="goal-form">
+<h3>교육 목표</h3>
+<label>목표 기술<select name="skill" required></select></label>
+<label>목표 기한<input name="due" type="date" required></label>
+<button>목표 저장</button>
+</form>
+</div>
+<h3>평가 기록</h3><ul id="evaluations"></ul>
+<section id="report">
+<h2>성장 결과지</h2>
+<p id="report-context"></p>
+<p class="muted">가상 데이터 · 지도자 검토용</p>
+<div class="metrics"><div>이전 숙련도<strong id="before"></strong></div><div>현재 숙련도<strong id="after"></strong></div><div>목표 달성률<strong id="completion"></strong></div></div>
+<h3>교육 목표와 달성 상태</h3><ul id="goals"></ul>
+<h3>기술별 평가</h3><ul id="skills"></ul>
+</section>
+<button id="print" type="button" class="secondary">결과지 인쇄 / PDF</button>
+</div>
+</div>
+<section class="panel backup"><h2>백업 및 복원</h2><p>복원하면 이 브라우저의 가상 기록이 백업 파일의 내용으로 교체됩니다.</p>
+<div class="actions"><button id="export" type="button">백업 다운로드</button><label>백업 파일<input id="import" type="file" accept=".json,application/json"></label></div>
+<div id="restore-preview" hidden><p id="restore-summary"></p><div class="actions"><button id="restore" type="button">백업으로 교체</button><button id="cancel-restore" type="button" class="secondary">취소</button></div></div>
+</section>
+</main></body></html>

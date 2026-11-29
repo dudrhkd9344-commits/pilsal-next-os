@@ -1,0 +1,54 @@
+{
+  "id": "education-workspace-001",
+  "baseline": "b993f991d05ef4da80b1088d6fd3b476d3a1ce9a",
+  "revision": "same commit as this file",
+  "environment": "Node v24.22.3 Linux",
+  "command": "node --test --test-reporter=tap tests/education-store.test.mjs",
+  "seed": "deterministic modular fixture; no RNG",
+  "historyMonths": 60,
+  "expected": "exact backup round trip and independently computed current mastery, comparison availability and goal completion",
+  "scenarios": [
+    {
+      "students": 1,
+      "elapsedMs": 0.379011,
+      "result": "pass"
+    },
+    {
+      "students": 10,
+      "elapsedMs": 0.766606,
+      "result": "pass"
+    },
+    {
+      "students": 50,
+      "elapsedMs": 2.597006,
+      "result": "pass"
+    },
+    {
+      "students": 100,
+      "elapsedMs": 5.403808,
+      "result": "pass"
+    },
+    {
+      "students": 300,
+      "elapsedMs": 17.253273,
+      "result": "pass"
+    },
+    {
+      "students": 500,
+      "elapsedMs": 23.439411,
+      "result": "pass"
+    },
+    {
+      "students": 1000,
+      "elapsedMs": 60.326777,
+      "result": "pass"
+    }
+  ],
+  "dataLoss": "zero fixture records across round trips",
+  "limitations": [
+    "isolated data model; no concurrent user load",
+    "sparse history at two dates",
+    "baseline had no write-flow surface",
+    "no real or sensitive data used"
+  ]
+}
