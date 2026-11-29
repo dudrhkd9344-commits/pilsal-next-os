@@ -38,7 +38,7 @@ test('education serves local Lucide assets and license with restrictive page CSP
   assert.match(page.headers.get('content-security-policy'),/img-src 'self'/);
   const html=await page.text();
   const icons=[...html.matchAll(/<img src="(\.\/lucide\/[^"]+)" alt=""/g)];
-  assert.equal(icons.length,5);
+  assert.equal(new Set(icons.map(([,path])=>path)).size,5);
   for (const [,path] of icons) {
    const icon=await fetch(new URL(path,base+'/education/'));
    assert.equal(icon.status,200);

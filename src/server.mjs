@@ -30,7 +30,7 @@ export function createDemoServer(){
  return createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
   if(req.method!=='GET'){res.writeHead(405,{Allow:'GET'});return res.end();}
   if(req.url==='/health'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({status:'ok',mode:'synthetic-demo'}));}
   const path = req.url.split('?')[0];
@@ -40,7 +40,7 @@ export function createDemoServer(){
   }
   const asset = path.startsWith('/education/') && educationAssets.get(path.slice('/education/'.length) || 'index.html');
   if (asset) {
-   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
    res.writeHead(200,{'Content-Type':asset.type});
    return res.end(asset.content);
   }

@@ -63,7 +63,7 @@ function showMetric(id, value, text) {
 }
 function render() {
   const query = node('search').value.trim();
-  populate(node('students'),state.students.filter(student => String(student.number).includes(query)).map(student => [student.id,label(student)]));
+  populate(node('students'),state.students.filter(student => String(student.number).includes(query)).sort((a,b) => a.number - b.number).map(student => [student.id,label(student)]));
   node('students').value = selected;
   const student = state.students.find(row => row.id === selected);
   schedule?.refresh();

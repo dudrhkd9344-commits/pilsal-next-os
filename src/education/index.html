@@ -3,17 +3,28 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>교육 관리 | PILSAL NEXT OS</title>
-<link rel="stylesheet" href="./workspace.css?v=calendar1">
+<link rel="stylesheet" href="./design.css?v=performance1">
+<link rel="stylesheet" href="./workspace.css?v=performance1">
+<script type="module" src="./theme.mjs"></script>
 <script defer src="./fullcalendar/index.global.min.js"></script>
-<script type="module" src="./workspace.mjs?v=calendar1"></script>
+<script type="module" src="./workspace.mjs?v=performance1"></script>
 </head>
-<body>
-<header><nav aria-label="주 메뉴"><a href="../">PILSAL NEXT OS</a><strong>교육 관리</strong><a href="#schedule">수련 일정</a></nav></header>
-<main>
-<section class="intro"><h1>교육 관리</h1><p>가상 데이터 전용. 이 브라우저에만 저장됩니다. 서버 데이터베이스와 기기 간 동기화는 제공되지 않습니다.</p></section>
+<body class="app-shell">
+<aside class="rail"><a class="wordmark" href="../"><span class="wordmark-mark" aria-hidden="true">P</span><span>PILSAL<small>NEXT OS</small></span></a>
+<nav aria-label="주 메뉴">
+<a href="../"><img alt="" src="./lucide/chart-no-axes-combined.svg">교육 현황</a>
+<a href="#student-form" aria-current="page"><img alt="" src="./lucide/user-round.svg">교육 관리</a>
+<a href="#evaluation"><img alt="" src="./lucide/clipboard-check.svg">기술 평가</a>
+<a href="#schedule"><img alt="" src="./lucide/archive.svg">수련 일정</a>
+</nav>
+<div class="rail-footer"><small>PILSAL HAPKIDO</small><button class="theme" type="button" data-theme-toggle hidden>다크 모드</button></div></aside>
+<main class="content">
+<div class="topline"><span class="kicker">PILSAL PERFORMANCE</span><span class="environment">가상 데이터 · 이 기기에 저장</span></div>
+<div class="workspace-heading"><h1>교육 관리</h1><nav aria-label="작업 바로가기"><a href="#schedule">수련 일정</a><a href="#backup">백업 및 복원</a></nav></div>
 <p id="notice" role="status" aria-live="polite"></p>
+<section id="evaluation" aria-label="수련생 및 평가 작업 공간">
 <div class="layout">
-<aside class="panel">
+<aside class="panel roster-panel">
 <h2 class="with-icon"><img src="./lucide/user-round.svg" alt="" width="22" height="22">수련생</h2>
 <label>가상 번호 검색<input id="search" type="search" inputmode="numeric"></label>
 <label>수련생 선택<select id="students" size="5"></select></label>
@@ -26,8 +37,8 @@
 </form>
 </aside>
 <div id="education-panel" class="panel" hidden>
-<h2 id="selected-name"></h2>
-<label>교육 과정<select id="course"></select></label>
+<div class="profile-heading"><span class="profile-initial" aria-hidden="true">P</span><div><p class="kicker">수련생 기록</p><h2 id="selected-name"></h2></div></div>
+<label class="course-picker">교육 과정<select id="course"></select></label>
 <div class="columns">
 <form id="evaluation-form">
 <h3 class="with-icon"><img src="./lucide/clipboard-check.svg" alt="" width="22" height="22">기술 평가</h3>
@@ -55,6 +66,7 @@
 <button id="print" type="button" class="secondary with-icon"><img src="./lucide/printer.svg" alt="" width="18" height="18">결과지 인쇄 / PDF</button>
 </div>
 </div>
+</section>
 <section class="panel schedule" id="schedule" aria-labelledby="schedule-title">
 <h2 id="schedule-title">수련 일정</h2>
 <div class="schedule-layout">
@@ -77,7 +89,7 @@
 </div>
 </div>
 </section>
-<section class="panel backup"><h2 class="with-icon"><img src="./lucide/archive.svg" alt="" width="22" height="22">백업 및 복원</h2><p>복원하면 이 브라우저의 가상 기록이 백업 파일의 내용으로 교체됩니다.</p>
+<section class="panel backup" id="backup"><h2 class="with-icon"><img src="./lucide/archive.svg" alt="" width="22" height="22">백업 및 복원</h2><p>복원하면 이 브라우저의 가상 기록이 백업 파일의 내용으로 교체됩니다.</p>
 <div class="actions"><button id="export" type="button">백업 다운로드</button><label>백업 파일<input id="import" type="file" accept=".json,application/json"></label></div>
 <div id="restore-preview" hidden><p id="restore-summary"></p><div class="actions"><button id="restore" type="button">백업으로 교체</button><button id="cancel-restore" type="button" class="secondary">취소</button></div></div>
 </section>

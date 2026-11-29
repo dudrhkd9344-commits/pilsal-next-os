@@ -7,54 +7,45 @@ export function dashboard(students) {
   const change = comparisons.length
     ? Math.round(comparisons.reduce((sum, { report }) => sum + report.metrics.change, 0) / comparisons.length)
     : null;
+  const average = comparisons.length ? Math.round(comparisons.reduce((sum,{report}) => sum + report.metrics.after.percent,0) / comparisons.length) : null;
   const points = value => `${value > 0 ? '+' : ''}${value}%p`;
   const roster = students.map(({ name, slug, report }) => {
     const { before, after, observations } = report.metrics;
     return `<article class="student">
-      <div class="student-header"><h3>${escapeHtml(name)}</h3><a href="./reports/${slug}/">성장 결과지 <span aria-hidden="true">↗</span><span class="sr-only"> · ${escapeHtml(name)}</span></a></div>
-      <p class="scores">이전 <b>${before.percent}%</b> → 현재 <b>${after.percent}%</b></p>
-      <meter min="0" max="100" value="${after.percent}" aria-label="${escapeHtml(name)} 현재 기술 숙련도">${after.percent}%</meter>
-      <p class="muted">${after.total}개 중 ${after.mastered}개 숙련 · ${observations ? `새 평가 기록 ${observations}건` : '새 평가 기록 없음'}</p>
-      <details><summary>교육 목표와 평가 기록</summary><h4>다음 교육 목표</h4>
-        <p>${escapeHtml(report.goals[0]?.text ?? '등록된 목표가 없습니다.')}</p>
-        <h4>관찰 기록</h4><p>${escapeHtml(report.observations[0]?.text ?? '공유 가능한 관찰 기록이 없습니다.')}</p>
-      </details>
+      <div class="person"><span class="monogram" aria-hidden="true">${escapeHtml(name.slice(-1))}</span><div><h3>${escapeHtml(name)}</h3><p class="muted">${observations ? `새 평가 기록 ${observations}건` : '새 평가 기록 없음'}</p></div></div>
+      <div class="comparison"><div class="bars"><meter min="0" max="100" value="${before.percent}" aria-label="${escapeHtml(name)} 이전 기술 숙련도"></meter><meter min="0" max="100" value="${after.percent}" aria-label="${escapeHtml(name)} 현재 기술 숙련도"></meter></div><div class="percent"><span>${before.percent}%</span><strong>${after.percent}%</strong></div></div>
+      <a class="report-link" href="./reports/${slug}/">성장 결과지 <span aria-hidden="true">↗︎</span><span class="sr-only"> · ${escapeHtml(name)}</span></a>
+      <details><summary>교육 목표와 평가 기록</summary><div><h4>다음 교육 목표</h4><p>${escapeHtml(report.goals[0]?.text ?? '등록된 목표가 없습니다.')}</p><h4>관찰 기록</h4><p>${escapeHtml(report.observations[0]?.text ?? '공유 가능한 관찰 기록이 없습니다.')}</p></div></details>
     </article>`;
   }).join('');
 
-  return `<!doctype html>
-<html lang="ko">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PILSAL NEXT OS</title>
-<style>
-*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#101113;color:#f6f5f5;font:16px/1.55 system-ui,sans-serif}
-a{color:inherit}a:focus-visible,summary:focus-visible{outline:2px solid #ff777e;outline-offset:4px}h1,h2,h3,h4,p{margin:0}
-.shell{max-width:1240px;margin:auto;padding-inline:clamp(18px,5vw,64px)}
-.site-header{border-bottom:1px solid #36383e}.site-header .shell{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-block:16px}
-.brand{font-weight:900;letter-spacing:.08em;white-space:nowrap}.brand span{color:#ff676f}
-nav{display:flex;flex-wrap:wrap;gap:8px 18px}nav a,.student-header a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px}
-.hero{padding-block:clamp(32px,8vw,88px) 28px}.hero p{color:#c7c8cf}.hero h1{font-size:clamp(2.5rem,8vw,5.4rem);letter-spacing:-.075em;line-height:1.06;margin:12px 0 16px}
-.hero h1::before{content:"";display:block;width:52px;height:5px;background:#ef3947;margin-bottom:18px}
-.metrics{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #464751;background:#18191d}
-.metrics div{padding:clamp(12px,3vw,28px);min-width:0}.metrics div+div{border-left:1px solid #464751}
-dt,.muted{color:#c7c8cf;font-size:.88rem}dd{margin:5px 0 0;font-size:clamp(1.32rem,4vw,2.75rem);font-weight:850;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.roster{padding-block:42px 60px}.roster h2{font-size:1.75rem;margin-bottom:16px}.students{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 270px),1fr));gap:14px}
-.student{min-width:0;padding:18px;background:#191a1e;border-top:2px solid #ef3947}.student-header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.student-header a{color:#ff9ba0;gap:5px}
-.scores{margin-top:16px;color:#d7d7dd}meter{display:block;width:100%;height:16px;margin:7px 0}meter::-webkit-meter-bar{background:#353640;border:0;border-radius:0}meter::-webkit-meter-optimum-value{background:#ef3947}meter::-moz-meter-bar{background:#ef3947}
-details{border-top:1px solid #464751;margin-top:14px}summary{cursor:pointer;min-height:44px;padding-block:10px}details h4{margin-top:10px}details p{margin:4px 0 10px;color:#d7d7dd;overflow-wrap:anywhere}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:420px){.site-header .shell{gap:0}.hero{padding-top:26px}}
-</style></head>
-<body>
-<header class="site-header"><div class="shell"><div class="brand">PILSAL <span>NEXT OS</span></div>
-<nav aria-label="주 메뉴"><a href="#overview">교육 현황</a><a href="./education/">교육 관리</a><a href="#students">수련생 성장</a><a href="./reports/demo/">성장 결과지</a></nav></div></header>
-<main class="shell">
-<section id="overview" class="hero"><p>가상 데이터 · 공개 검증 환경</p><h1>교육 대시보드</h1><p>수련생별 기술 숙련도와 다음 교육 목표를 확인하세요.</p></section>
-<dl class="metrics">
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PILSAL NEXT OS</title><link rel="stylesheet" href="./education/design.css?v=performance1"><link rel="stylesheet" href="./education/dashboard.css?v=performance1"><script type="module" src="./education/theme.mjs"></script><script type="module" src="./education/dashboard-today.mjs"></script></head>
+<body class="app-shell">
+<aside class="rail"><a class="wordmark" href="./"><span class="wordmark-mark" aria-hidden="true">P</span><span>PILSAL<small>NEXT OS</small></span></a>
+<nav aria-label="주 메뉴">
+<a href="#overview" aria-current="page"><img alt="" src="./education/lucide/chart-no-axes-combined.svg">교육 현황</a>
+<a href="./education/"><img alt="" src="./education/lucide/clipboard-check.svg">교육 관리</a>
+<a href="#students"><img alt="" src="./education/lucide/user-round.svg">수련생 성장</a>
+<a href="./education/#schedule"><img alt="" src="./education/lucide/archive.svg">수련 일정</a>
+</nav><div class="rail-footer"><small>PILSAL HAPKIDO</small><button class="theme" type="button" data-theme-toggle hidden>다크 모드</button></div></aside>
+<main class="content" id="overview">
+<div class="topline"><span class="kicker">PILSAL PERFORMANCE</span><span class="environment">공개 검증 · 가상 데이터</span></div>
+<header class="performance-hero">
+<div><p class="kicker">교육 현황</p><h1>교육 대시보드</h1><p>기술 평가 결과를 비교하고 다음 수련 목표를 확인하세요.</p><a class="action" href="./education/">교육 관리 열기 <span aria-hidden="true">↗︎</span></a></div>
+<div class="hero-stat"><strong>${average === null ? '—' : average + '%'}</strong><span>평가 대상의 현재 평균 숙련도</span></div>
+</header>
+<dl class="overview-stats">
 <div><dt>가상 수련생</dt><dd>${students.length}명</dd></div>
 <div><dt>새 평가 기록이 있는 수련생</dt><dd>${comparisons.length}명</dd></div>
 <div><dt>평가 대상 평균 변화</dt><dd>${change === null ? '기록 없음' : points(change)}</dd></div>
 </dl>
-<section id="students" class="roster"><h2>수련생 성장</h2><div class="students">${roster}</div></section>
-</main></body></html>`;
+<div class="dashboard-grid">
+<section id="students" class="panel roster"><header><div><h2>수련생 성장</h2><p class="muted">이전 평가와 현재 평가의 기술 숙련도</p></div><div class="legend"><span>이전</span><span>현재</span></div></header>${roster}</section>
+<div class="context-stack"><aside class="panel today"><div><h2>오늘 일정</h2><time id="today-date"></time></div><ul id="today-schedule"><li>이 기기에 등록된 오늘 일정이 없습니다.</li></ul><a href="./education/#schedule">일정 열기 <span aria-hidden="true">↗︎</span></a></aside><aside class="panel workflow" aria-label="빠른 실행"><h2>빠른 실행</h2>
+<a href="./education/#student-form"><span><strong>수련생 등록</strong><small>가상 수련생 정보 입력</small></span><span aria-hidden="true">↗︎</span></a>
+<a href="./education/#evaluation"><span><strong>기술 평가</strong><small>수련생 선택 후 평가 입력</small></span><span aria-hidden="true">↗︎</span></a>
+<a href="./education/#schedule"><span><strong>수련 일정</strong><small>훈련·평가·목표 기한 보기</small></span><span aria-hidden="true">↗︎</span></a>
+<a href="./reports/demo/"><span><strong>성장 결과지</strong><small>가상 수련생 A 결과지</small></span><span aria-hidden="true">↗︎</span></a>
+</aside></div></div></main></body></html>`;
 }

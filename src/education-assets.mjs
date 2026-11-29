@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 
 const workspaceFiles = [
-  'index.html','workspace.css','workspace.mjs',
+  'index.html','workspace.css','workspace.mjs','design.css','dashboard.css','theme.mjs','dashboard-today.mjs',
   'fullcalendar/index.global.min.js','fullcalendar/LICENSE.txt',
   'lucide/LICENSE','lucide/archive.svg','lucide/chart-no-axes-combined.svg',
   'lucide/clipboard-check.svg','lucide/printer.svg','lucide/user-round.svg'
