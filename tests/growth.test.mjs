@@ -6,3 +6,6 @@ test('no observations not improvement',()=>assert.equal(growthReport({...base,ev
 test('foreign data excluded',()=>assert.equal(growthReport({...base,events:[{...e('1','kick','mastered',5),tenant:'b'}]}).after.mastered,0));
 test('regression visible',()=>assert.equal(growthReport({...base,events:[e('1','kick','mastered',0),e('2','kick','practice',5)]}).change,-50));
 test('1000 synthetic students',()=>{const events=Array.from({length:1000},(_,i)=>({...e(String(i),'kick','mastered',5),student:String(i)}));for(let i=0;i<1000;i++)assert.equal(growthReport({...base,student:String(i),events}).after.mastered,1);});
+
+test('nonadjacent simultaneous conflict',()=>assert.throws(()=>growthReport({...base,events:[e('1','kick','mastered',5),e('2','fall','practice',5),e('3','kick','practice',5)]}),/Conflicting assessment/));
+test('numeric ID rejected',()=>assert.throws(()=>growthReport({...base,events:[e(1,'kick','mastered',5)]}),TypeError));
