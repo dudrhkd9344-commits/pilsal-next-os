@@ -18,7 +18,9 @@ export PILSAL_SYNTHETIC_AUTH="$(node -p 'JSON.stringify(require("./.pilsal-local
 node backend/start.mjs
 ```
 
-별도 터미널에서 교육 관리 화면의 가상 JSON 백업을 `.pilsal-local/backup.json`에 저장한 경우 아래 명령으로 첫 버전을 가져온다. 인증 파일은 공유하거나 커밋하지 않는다.
+브라우저에서 http://127.0.0.1:3101/ 를 열고 도장 코드 `dojo-a`와 위에서 생성한 접속 토큰으로 접속한다. 가상 교육 백업을 고르면 기록 수를 먼저 확인할 수 있다. 반영 후 최신 버전을 JSON으로 내려받거나 소유자로 이전 버전을 복원할 수 있다. 새로고침하면 접속 토큰을 다시 입력해야 한다.
+
+명령줄에서도 같은 작업을 할 수 있다. 별도 터미널에서 교육 관리 화면의 가상 JSON 백업을 `.pilsal-local/backup.json`에 저장한 경우 아래 명령으로 첫 버전을 가져온다. 인증 파일은 공유하거나 커밋하지 않는다.
 
 ```sh
 pilsal_token="$(node -p 'require("./.pilsal-local/credentials.json").token')"

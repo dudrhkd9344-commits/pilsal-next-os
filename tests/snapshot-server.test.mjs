@@ -22,7 +22,13 @@ test('real HTTP auth, concurrent writes, role isolation, rollback, and file-back
   const server = createSnapshotServer({read:(...args)=>store.read(...args),replace:(...args)=>store.replace(...args),restore:(...args)=>store.restore(...args),revisions:(...args)=>store.revisions(...args)},config);
   try {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-    const base = 'http://127.0.0.1:'+server.address().port+'/api/dojos/';
+    const origin = 'http://127.0.0.1:'+server.address().port;
+    const operator = await fetch(origin+'/');
+    assert.equal(operator.status,200);
+    assert.match(await operator.text(),/도장 백업 관리/);
+    assert.match(operator.headers.get('content-security-policy'),/connect-src 'self'/);
+    assert.equal((await fetch(origin+'/operator.mjs')).status,200);
+    const base = origin+'/api/dojos/';
     const call = (actor,dojo='dojo-a',method='GET',{revision,payload,restore}={}) => fetch(base+dojo+'/education'+(restore?'/restore/'+restore:''),{
       method, headers:{
         ...(actor === null ? {} : {authorization:'Bearer '+actors[actor].token}),
@@ -58,8 +64,8 @@ test('real HTTP auth, concurrent writes, role isolation, rollback, and file-back
     assert.deepEqual(await (await history(0)).json(),{revisions:[3,2,1]});
     store.close();
     store=openSnapshots(path);
-    assert.deepEqual(await (await call(2)).json(),{revision:3,document:first});
-    assert.deepEqual(await (await call(3,'dojo-b')).json(),{revision:0,document:document([])});
+    assert.deepEqual(await (await call(2)).json(),{revision:3,document:first,role:'viewer'});
+    assert.deepEqual(await (await call(3,'dojo-b')).json(),{revision:0,document:document([]),role:'owner'});
   } finally {
     await new Promise(resolve=>server.close(resolve));
     store.close();

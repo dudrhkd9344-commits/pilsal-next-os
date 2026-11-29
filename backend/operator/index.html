@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도장 백업 관리 | PILSAL NEXT OS</title>
+<link rel="stylesheet" href="/operator.css"><script type="module" src="/operator.mjs"></script></head>
+<body><main>
+<header><p>PILSAL NEXT OS</p><h1>도장 백업 관리</h1><p>로컬 서버 · 가상 데이터 전용</p></header>
+<section aria-labelledby="connect-title"><h2 id="connect-title">도장 접속</h2>
+<form id="connect">
+<label>도장 코드<input id="dojo" required minlength="1" maxlength="48" autocomplete="off"></label>
+<label>접속 토큰<input id="token" type="password" required minlength="43" maxlength="43" autocomplete="off"></label>
+<button>접속</button></form></section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="records" hidden><h2>서버 교육 기록</h2><p id="summary"></p>
+<div class="actions"><button id="refresh">최신 버전 조회</button><button id="export">JSON 내려받기</button><button id="disconnect">접속 종료</button></div>
+<form id="replace" hidden><h3>교육 백업 반영</h3><label>가상 교육 백업 JSON<input id="file" type="file" accept=".json,application/json" required></label><button>반영 내용 확인</button></form>
+<form id="recover" hidden><h3>이전 버전 복원</h3><label>복원할 버전<select id="revision" required></select></label><button>복원 내용 확인</button></form>
+<div id="approval" hidden><p id="proposal"></p><button id="apply">확인 후 실행</button> <button id="cancel">취소</button></div>
+</section></main></body></html>
