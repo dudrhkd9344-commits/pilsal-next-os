@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {athleteReport} from '../src/athlete.mjs';
+const base={tenant:'a',athlete:'s',sessions:[],matches:[],from:0,to:10};
+const session={id:'1',tenant:'a',athlete:'s',time:5,minutes:60,rpe:5,discomfort:false};
+const match={id:'m',tenant:'a',athlete:'s',time:5,result:'win',skills:[{id:'kick',attempts:4,successes:3}]};
+test('load and match metrics',()=>{const r=athleteReport({...base,sessions:[session],matches:[match]});assert.equal(r.load,300);assert.equal(r.skills[0].rate,.75);assert.equal(r.winRate,1)});
+test('missing data',()=>assert.equal(athleteReport(base).winRate,null));
+test('discomfort review',()=>assert.equal(athleteReport({...base,sessions:[{...session,discomfort:true}]}).requiresCoachReview,true));
+test('tenant isolation',()=>assert.equal(athleteReport({...base,sessions:[{...session,tenant:'b'}]}).minutes,0));
+test('invalid and duplicate records',()=>{assert.throws(()=>athleteReport({...base,sessions:[session,session]}));assert.throws(()=>athleteReport({...base,sessions:[{...session,rpe:11}]}));});
+test('1000 synthetic athletes',()=>{const sessions=Array.from({length:1000},(_,i)=>({...session,id:String(i),athlete:String(i)}));for(let i=0;i<1000;i++)assert.equal(athleteReport({...base,athlete:String(i),sessions}).load,300)});
