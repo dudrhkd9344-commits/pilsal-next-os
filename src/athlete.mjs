@@ -1,0 +1,8 @@
+export function athleteReport({tenant,athlete,sessions,matches,from,to}) {
+ if(!tenant||!athlete||!Array.isArray(sessions)||!Array.isArray(matches)||!Number.isFinite(from)||!Number.isFinite(to)||from>=to) throw new TypeError('Invalid report');
+ const select=rows=>{const seen=new Set();return rows.filter(r=>r?.tenant===tenant&&r.athlete===athlete).filter(r=>{if(typeof r.id!=='string'||!r.id||seen.has(r.id)||!Number.isFinite(r.time))throw new TypeError('Invalid record');seen.add(r.id);return r.time>=from&&r.time<=to;});};
+ const training=select(sessions), bouts=select(matches);let minutes=0,load=0,wins=0,losses=0,draws=0,review=false;const skills=new Map();
+ for(const s of training){if(!Number.isFinite(s.minutes)||s.minutes<=0||s.minutes>1440||!Number.isInteger(s.rpe)||s.rpe<0||s.rpe>10||typeof s.discomfort!=='boolean')throw new TypeError('Invalid session');minutes+=s.minutes;load+=s.minutes*s.rpe;review||=s.discomfort;}
+ for(const b of bouts){if(!['win','loss','draw'].includes(b.result)||!Array.isArray(b.skills))throw new TypeError('Invalid match');if(b.result==='win')wins++;else if(b.result==='loss')losses++;else draws++;for(const s of b.skills){if(typeof s.id!=='string'||!s.id||!Number.isSafeInteger(s.attempts)||!Number.isSafeInteger(s.successes)||s.successes<0||s.attempts<s.successes)throw new TypeError('Invalid skill');const v=skills.get(s.id)||{attempts:0,successes:0};v.attempts+=s.attempts;v.successes+=s.successes;skills.set(s.id,v);}}
+ return {minutes,load,sessions:training.length,wins,losses,draws,winRate:bouts.length?wins/bouts.length:null,skills:[...skills].map(([id,v])=>({id,...v,rate:v.attempts?v.successes/v.attempts:null})),requiresCoachReview:review};
+}
