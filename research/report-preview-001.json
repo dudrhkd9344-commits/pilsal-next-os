@@ -1,0 +1,15 @@
+{
+  "commit": "0b1410475c4cf66967ac6ceff3ec355371fc9623",
+  "sourceBlob": "ebca403f6002fb116507b3672774886c01518da9",
+  "testBlob": "f52eb8dcb878714e3b4d2fec0f645997608cb46b",
+  "environment": "Node v22.16.0",
+  "command": "node --test tests/*.mjs",
+  "scope": "isolated report-preview tests; Git blob hashes verified",
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "durationMs": 79.541164,
+  "render": "Chromium invocation timed out",
+  "fullSuite": "not run",
+  "print": "not run"
+}
