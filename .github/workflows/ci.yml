@@ -1,7 +1,9 @@
 name: PILSAL regression
 on:
   push:
+    paths: ['src/**', 'tests/**', 'package*.json', '.github/workflows/ci.yml', 'index.html', 'public/**', 'scripts/**']
   pull_request:
+    paths: ['src/**', 'tests/**', 'package*.json', '.github/workflows/ci.yml', 'index.html', 'public/**', 'scripts/**']
   workflow_dispatch:
 permissions:
   contents: read
