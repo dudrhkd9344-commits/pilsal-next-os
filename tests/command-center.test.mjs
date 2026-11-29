@@ -59,3 +59,14 @@ test('1,000 synthetic numbers with duplicate age and no ambiguity',()=>{
   assert.equal(r.state.evaluations.length,1);
   assert.equal(r.state.evaluations[0].student,'s-999');
 });
+
+test('generated ID collision never overwrites existing student or partially saves a batch',()=>{
+ const original=saveEducation(emptyEducation(),'students',{id:'existing',number:1,age:10,joined:today});
+ const snapshot=JSON.stringify(original);
+ assert.throws(()=>runCommand(original,signUp,{today,makeId:()=> 'existing'}),/충돌/);
+ assert.throws(()=>runCommand(original,camp,{today,makeId:()=> 'same'}),/충돌/);
+ assert.throws(()=>runCommand(original,signUp,{today,makeId:()=> 'same'}),/충돌/);
+ assert.equal(JSON.stringify(original),snapshot);
+ const registered=execute(original,signUp).state;
+ assert.equal(runCommand(registered,signUp,{today,makeId:()=>{throw Error('unexpected allocation')}}).count,0);
+});
