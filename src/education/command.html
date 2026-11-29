@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>업무 명령 | PILSAL NEXT OS</title>
-<link rel="stylesheet" href="./design.css?v=performance1"><link rel="stylesheet" href="./command.css?v=context2">
-<script type="module" src="./theme.mjs"></script><script type="module" src="./command-ui.mjs?v=context2"></script>
+<link rel="stylesheet" href="./design.css?v=performance1"><link rel="stylesheet" href="./command.css?v=org3">
+<script type="module" src="./theme.mjs"></script><script type="module" src="./command-ui.mjs?v=org3"></script>
 </head><body class="app-shell">
 <aside class="rail"><a class="wordmark" href="../"><span class="wordmark-mark" aria-hidden="true">P</span><span>PILSAL<small>NEXT OS</small></span></a>
 <nav aria-label="주 메뉴"><a href="./command.html" aria-current="page">업무 명령</a><a href="../dashboard.html">교육 현황</a><a href="./">교육 관리</a><a href="./#schedule">수련 일정</a></nav>
 <div class="rail-footer"><button class="theme" type="button" data-theme-toggle hidden>다크 모드</button></div></aside>
 <main class="content">
-<div class="topline"><span class="kicker">PILSAL COMMAND CENTER</span><span class="environment">규칙 기반 · 가상 데이터</span></div>
+<div class="topline"><span class="kicker">PILSAL COMMAND CENTER</span><span class="environment" id="model-state">가상 데이터 · 모델 확인 중</span></div>
 <header class="heading"><h1>업무 명령</h1><p>일정과 평가를 기록하세요. 같은 대화에서 일정의 시간과 공지 초안도 이어서 요청할 수 있습니다.</p></header>
 <div class="command-layout">
 <section class="panel composer" aria-label="대화형 업무 입력">
@@ -30,7 +30,13 @@
 <button type="button" data-example="가상 수련생 301 오늘 기본 자세 숙련 기록">기술 평가 기록</button>
 <button type="button" data-example="가상 수련생 301 기본 자세 목표 12월 20일까지 설정">교육 목표 설정</button>
 <button type="button" data-example="가상 수련생 301 기본기 성장 결과지">성장 결과지 초안</button>
+<button type="button" data-example="가상 수련생 301 기본기 상담 자료 준비">학부모 상담 자료</button>
 </section>
 <section class="panel options"><h2>공지 작성 선호</h2><label for="notice-style">학부모 공지 문체</label> <select id="notice-style"><option value="formal">정중한 안내</option><option value="concise">간결한 안내</option></select></section>
 <section class="panel history"><h2>최근 저장 이력</h2><ul id="history"></ul><button type="button" id="undo" hidden>마지막 저장 취소</button></section>
-</aside></div></main></body></html>
+</aside></div>
+<section class="panel organization" aria-labelledby="organization-title">
+<details><summary id="organization-title">전문팀 및 실행 설정</summary>
+<p>가상 데이터용 업무 모듈입니다. 선택한 팀은 이 브라우저의 명령 센터에서만 활성화됩니다.</p>
+<ul id="team-list"></ul></details></section>
+</main></body></html>

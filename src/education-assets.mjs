@@ -6,7 +6,7 @@ const workspaceFiles = [
   'lucide/LICENSE','lucide/archive.svg','lucide/chart-no-axes-combined.svg',
   'lucide/clipboard-check.svg','lucide/printer.svg','lucide/user-round.svg'
 ];
-const domainFiles = ['calendar.mjs','command-center.mjs','command-context.mjs','command-import.mjs','education-store.mjs','report-draft.mjs','growth.mjs','domain.mjs','student-memory.mjs'];
+const domainFiles = ['calendar.mjs','command-center.mjs','command-context.mjs','organization.mjs','command-import.mjs','education-store.mjs','report-draft.mjs','growth.mjs','domain.mjs','student-memory.mjs'];
 const types = {html:'text/html',css:'text/css',mjs:'text/javascript',js:'text/javascript',svg:'image/svg+xml'};
 export const educationAssets = new Map([...workspaceFiles,...domainFiles].map(name => {
   const extension = name.split('.').at(-1);

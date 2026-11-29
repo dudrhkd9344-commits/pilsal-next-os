@@ -1,11 +1,53 @@
 import {emptyEducation,restoreEducation} from './education-store.mjs?v=context2';
-import {runCommand,undoCommand} from './command-center.mjs?v=context2';
-import {runContext,commitSessionChange,proposeModelSchedule} from './command-context.mjs';
+import {runCommand,undoCommand} from './command-center.mjs?v=org3';
+import {commitSessionChange,proposeModelSchedule} from './command-context.mjs?v=org3';
+import {authorizeWork,executeOrganization,organizationSettings,teams} from './organization.mjs';
 import {scheduleCSV} from './command-import.mjs';
 
 const key = 'pilsal.synthetic.education.v1';
 const get = id => document.getElementById(id);
 const conversation = get('conversation');
+const organizationKey = 'pilsal.organization.v1';
+function settings() {
+  try { return organizationSettings(JSON.parse(localStorage.getItem(organizationKey))); }
+  catch { return organizationSettings(null); }
+}
+function renderTeams() {
+  const current = settings();
+  const list = teams.map(team=>{
+    const li = document.createElement('li');
+    const label = document.createElement('strong');
+    label.textContent = team.name;
+    const description = document.createElement('p');
+    description.textContent = team.role;
+    li.append(label,description);
+    if (!team.connected) {
+      const status = document.createElement('span');
+      status.textContent = '업무 연결 전';
+      li.append(status);
+    } else if (['operations','quality'].includes(team.id)) {
+      const status = document.createElement('span');
+      status.textContent = '필수 기능';
+      li.append(status);
+    } else {
+      const toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.checked = !current.disabled.includes(team.id);
+      const control = document.createElement('label');
+      control.append(toggle,team.name+'팀 활성화');
+      toggle.onchange = ()=>{
+        const disabled = settings().disabled.filter(id=>id!==team.id);
+        if (!toggle.checked) disabled.push(team.id);
+        try { localStorage.setItem(organizationKey,JSON.stringify({disabled})); }
+        catch { message('전문팀 설정을 저장하지 못했습니다.','response');renderTeams(); }
+      };
+      li.append(control);
+    }
+    return li;
+  });
+  get('team-list').replaceChildren(...list);
+}
+
 const input = get('instruction');
 const submit = get('execute');
 const undo = get('undo');
@@ -44,8 +86,9 @@ function discard() {
   get('pending').hidden = true;
 }
 function saveResult(result) {
-  if (result.state !== result.previous) localStorage.setItem(key,JSON.stringify(result.state));
-  return result;
+  const verified = result.trace ? result : authorizeWork(result,settings(),{source:result.source});
+  if (verified.state !== verified.previous) localStorage.setItem(key,JSON.stringify(verified.state));
+  return verified;
 }
 
 function read() {
@@ -53,7 +96,7 @@ function read() {
   return raw === null ? emptyEducation() : restoreEducation(raw);
 }
 
-function message(text,kind,results = []) {
+function message(text,kind,results = [],trace = [],source = '규칙 기반') {
   const entry = document.createElement('div');
   entry.className = 'message ' + kind;
   const description = document.createElement('p');
@@ -72,6 +115,20 @@ function message(text,kind,results = []) {
       list.append(li);
     }
     entry.append(list);
+  }
+  if (trace.length) {
+    const details = document.createElement('details');
+    details.className = 'team-trace';
+    const summary = document.createElement('summary');
+    summary.textContent = '업무 처리 기록 · '+source;
+    const list = document.createElement('ol');
+    for (const step of trace) {
+      const li = document.createElement('li');
+      li.textContent = step.name+'팀 · '+step.status+' · '+step.detail;
+      list.append(li);
+    }
+    details.append(summary,list);
+    entry.append(details);
   }
   conversation.append(entry);
   conversation.scrollTop = conversation.scrollHeight;
@@ -116,17 +173,18 @@ get('command-form').addEventListener('submit',async event=>{
   try {
     const result = await locked(()=>{
       const state = read();
-      return saveResult({...runContext(state,text,context,env()),previous:state});
+      return saveResult(executeOrganization(state,text,context,env(),settings()));
     });
     history(result.state);
     setContext(result.context);
     if (result.pending) {
+      message('일정 변경안이 확인을 기다리고 있습니다.','response',[],result.trace,result.source);
       review(result.message,()=>{
         const previous = read();
         const state = commitSessionChange(previous,result.pending,env());
         return saveResult({state,previous,message:'확인한 일정 변경을 저장했습니다.'});
       });
-    } else message(result.message,'response',result.results);
+    } else message(result.message,'response',result.results,result.trace,result.source);
   } catch (error) {
     message(error.name === 'QuotaExceededError' ? '저장 공간이 부족합니다. 이번 요청은 저장되지 않았습니다.' : error.message,'response');
   } finally {
@@ -164,7 +222,7 @@ function refresh() {
   try { history(read()); }
   catch (error) { message(error.message,'response'); }
 }
-window.addEventListener('storage',event=>{if(event.key === key || event.key === null) refresh();});
+window.addEventListener('storage',event=>{if(event.key === key || event.key === null) refresh();if(event.key===organizationKey || event.key===null)renderTeams();});
 refresh();
 
 get('new-chat').onclick = () => {
@@ -187,7 +245,7 @@ get('approve').onclick = async () => {
   try {
     const result = await locked(action);
     history(result.state);
-    message(result.message,'response',result.results);
+    message(result.message,'response',result.results,result.trace,result.source);
   } catch(error) {
     message(error.message,'response');
   } finally {
@@ -227,6 +285,7 @@ const schema = {
 async function showModel() {
   try {modelButton.hidden = !model || await model.availability(modelOptions) !== 'available';}
   catch {modelButton.hidden = true;}
+  get('model-state').textContent = modelButton.hidden ? '기기 AI 사용 불가 · 규칙 기반 실행' : '기기 AI 사용 가능 · 제안 확인 후 저장';
 }
 modelButton.onclick = async ()=>{
   if (submit.disabled || !input.value.trim()) return;
@@ -248,7 +307,7 @@ modelButton.onclick = async ()=>{
     review('기기 AI의 일정 제안 · '+preview.title,()=>{
       const previous = read();
       const {next} = proposeModelSchedule(previous,proposal,env());
-      return saveResult({state:next.state,previous,message:next.count+'건을 저장했습니다.',results:next.results});
+      return saveResult({state:next.state,previous,message:next.count+'건을 저장했습니다.',results:next.results,source:'기기 AI 제안 + 규칙 검증'});
     });
   } catch(error) {
     message('기기 AI가 검증 가능한 일정 제안을 만들지 못했습니다. '+error.message,'response');
@@ -259,3 +318,4 @@ modelButton.onclick = async ()=>{
   }
 };
 showModel();
+renderTeams();

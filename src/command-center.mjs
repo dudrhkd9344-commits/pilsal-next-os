@@ -119,7 +119,7 @@ export function runCommand(state, input, {today,makeId}) {
       const analysis = analyzeEducation(next,student.id,step.course,today);
       const {metrics,summary} = analysis.report;
       const prompts = analysis.goals.map(goal=>courses[step.course].skills[goal.skill]+' '+goal.due+'까지 · '+(goal.achieved?'달성':'진행 중'));
-      results.push({title:'가상 수련생 #'+student.number+' 성장 결과지 초안',detail:summary + (analysis.hasComparison ? ' 숙련도 ' + metrics.before.percent + '% → ' + metrics.after.percent + '%.' : '') + (prompts.length ? '\n목표: '+prompts.join(', ') : ''),href:'./?student='+student.number+'&course='+step.course+'#report'});
+      results.push({kind:'report',title:'가상 수련생 #'+student.number+' 성장 결과지 초안',detail:summary + (analysis.hasComparison ? ' 숙련도 ' + metrics.before.percent + '% → ' + metrics.after.percent + '%.' : '') + (prompts.length ? '\n목표: '+prompts.join(', ') : ''),href:'./?student='+student.number+'&course='+step.course+'#report'});
       continue;
     }
     const row = student ? {...step.row,student:student.id} : step.row;
@@ -132,7 +132,7 @@ export function runCommand(state, input, {today,makeId}) {
     }
     const title = kind === 'sessions' ? sessionTypes[row.type] + ' · ' + row.day : kind === 'students' ? '가상 수련생 #' + row.number : courses[row.course].skills[row.skill] + ' · #' + student.number;
     const href = kind === 'sessions' ? './?date=' + row.day + '#schedule' : './?student=' + (student?.number ?? row.number) + (row.course ? '&course=' + row.course : '') + '#evaluation';
-    results.push({title,detail:existing ? '같은 기록이 이미 있습니다.' : collectionNames[kind] + ' 저장',href});
+    results.push({kind,title,detail:existing ? '같은 기록이 이미 있습니다.' : collectionNames[kind] + ' 저장',href});
   }
   if (rows.length) next = recordCommand(next,rows,{today,makeId:freshId});
   return {state:next,results,count:rows.length};

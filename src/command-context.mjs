@@ -1,5 +1,5 @@
 import {sessionTypes,saveEducation} from './education-store.mjs?v=context2';
-import {runCommand,recordCommand} from './command-center.mjs?v=context2';
+import {runCommand,recordCommand} from './command-center.mjs?v=org3';
 
 const dayNames = '일월화수목금토';
 const display = row => sessionTypes[row.type] + ' · ' + row.day;
@@ -64,7 +64,7 @@ export function runContext(state,input,context,env) {
     if(row.start) lines.push('훈련 시간 '+row.start+'~'+row.end);
     if(row.lunchStart) lines.push('점심 시간 '+row.lunchStart+'~'+row.lunchEnd);
     if (!concise) lines.push('감사합니다.');
-    return result('저장된 일정으로 학부모 공지 초안을 만들었습니다.',{results:[{title:'학부모 공지 초안',detail:lines.join('\n'),href:calendarLink(row)}]});
+    return result('저장된 일정으로 학부모 공지 초안을 만들었습니다.',{results:[{kind:'notice',title:'학부모 공지 초안',detail:lines.join('\n'),href:calendarLink(row)}]});
   }
   const change = text.match(new RegExp('^(?:(?:그|방금|이)\\s*일정(?:을|은|도)?\\s*)?('+dateText+')(?:로|으로)\\s*(?:바꿔\\s*줘|미뤄\\s*줘|변경(?:해\\s*줘)?)$'));
   const cancel = /^(?:그|방금|이)\s*일정(?:을|은)?\s*취소(?:해\s*줘)?$/.test(text);
@@ -86,7 +86,7 @@ export function runContext(state,input,context,env) {
     if (Object.keys(patch).every(key=>patch[key]===before[key])) return result('같은 값이 이미 기록되어 있습니다.');
     if (Object.keys(patch).some(key=>before[key] !== undefined)) return result('기존 일정을 변경할까요? '+display(before)+' → '+(cancel?'취소':display(after)+(time?' · '+after.start+'~'+after.end:lunch?' · 점심 '+after.lunchStart+'~'+after.lunchEnd:'')),{pending});
     if (cancel) return result('기존 일정을 취소할까요? '+display(before),{pending});
-    return result('일정에 시간을 저장했습니다.',{state:commitSessionChange(state,pending,env),results:[{title:display(after),detail:time?after.start+'~'+after.end:'점심 '+after.lunchStart+'~'+after.lunchEnd,href:calendarLink(after)}]});
+    return result('일정에 시간을 저장했습니다.',{state:commitSessionChange(state,pending,env),results:[{kind:'sessions',title:display(after),detail:time?after.start+'~'+after.end:'점심 '+after.lunchStart+'~'+after.lunchEnd,href:calendarLink(after)}]});
   }
   const colloquial = text.match(new RegExp('^('+dateText+')(?:에)?\\s*(선수팀\\s*(?:강화훈련|훈련|강화합숙)|호신술\\s*수업)(?:이|가)?\\s*(?:있어(?:요)?|잡아\\s*줘|넣어\\s*줘|예정이야)$'));
   let command = input;
