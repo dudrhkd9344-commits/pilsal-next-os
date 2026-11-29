@@ -1,0 +1,31 @@
+{
+  "commit": "2599d7478c7fee3a2de6cd62acfc797b99ee391a",
+  "sourceBlob": "c4023b6bd45d3b2c3bc1c9d9e7f879b5d50d9503",
+  "testBlob": "21b7cb126db84759772885dc0fc981460ed94907",
+  "environment": "Node v22.16.0; WeasyPrint 68.0",
+  "command": "node --test tests/*.mjs",
+  "scope": "isolated report-preview suite; both Git blob hashes verified",
+  "passed": 4,
+  "failed": 0,
+  "skipped": 0,
+  "durationMs": 87.249235,
+  "render": {
+    "pages": 1,
+    "size": "A4",
+    "syntheticMastery": [
+      30,
+      70
+    ],
+    "bars": "visually confirmed",
+    "warnings": [
+      "font-weight 850 ignored",
+      "print-color-adjust ignored",
+      "screen media query ignored",
+      "embedded font may be invalid"
+    ]
+  },
+  "fullSuite": "not run",
+  "chromium": "not retested",
+  "physicalPrint": "not run",
+  "next": "resolve font warnings and verify browser/mobile integration"
+}
