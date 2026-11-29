@@ -1,0 +1,84 @@
+{
+  "experiment": "growth-baseline-001",
+  "sourceCommit": "9a5bc1eb63b677c6771cd06f9cb92e0c6706a0ad",
+  "environment": "Node v22.16.0 local Linux container",
+  "method": "Manually transcribed growth and simulation source; assess function copied from domain; independent expected state in simulator; node --input-type=module",
+  "columns": [
+    "seed",
+    "months",
+    "students",
+    "records",
+    "passed",
+    "failed",
+    "missing",
+    "elapsedMs"
+  ],
+  "runs": [
+    [
+      42,
+      1,
+      1000,
+      3196,
+      1000,
+      0,
+      2,
+      27.676693
+    ],
+    [
+      42,
+      12,
+      1000,
+      38450,
+      1000,
+      0,
+      2,
+      49.7975
+    ],
+    [
+      42,
+      60,
+      1000,
+      191904,
+      1000,
+      0,
+      1,
+      138.663072
+    ],
+    [
+      98765,
+      1,
+      1000,
+      3247,
+      1000,
+      0,
+      2,
+      4.507157
+    ],
+    [
+      98765,
+      12,
+      1000,
+      38429,
+      1000,
+      0,
+      1,
+      36.58236
+    ],
+    [
+      98765,
+      60,
+      1000,
+      192209,
+      1000,
+      0,
+      0,
+      127.19818
+    ]
+  ],
+  "limitations": [
+    "Not a full repository checkout or regression suite",
+    "Per-student in-memory calculations only; no concurrent load, authentication, database or AI validation",
+    "Timings single run; not production benchmarks"
+  ],
+  "next": "Automate full repository test and expand adversarial cases"
+}
