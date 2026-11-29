@@ -1,12 +1,15 @@
 # PILSAL NEXT OS
 
-Private development repository. Production release is not yet approved.
+[공개 검증 사이트](https://dudrhkd9344-commits.github.io/pilsal-next-os/)는 가상 데이터만 사용합니다. 실제 도장 운영용 출시는 검증 중입니다.
 
-## Product scope
-Sports education, skill assessment, growth reports, athlete development, consultation AI, adaptive games, smart TV and MYBOX links. Do not duplicate MakeEdu attendance or revenue.
+## 실행
 
-## Release policy
-Zero additional spending. No paid APIs or automatic upgrades. Preserve existing records and production site. Use synthetic test data only in repository. Never commit credentials or student personal data. Require automated tests, migration/restore checks, accessibility, security and real-device validation before production release.
+- `npm start` — 로컬에서 교육 대시보드와 성장 결과지 실행
+- `npm test` — 전체 회귀 테스트와 가상 성장 데이터 시뮬레이션
+- `node scripts/build-pages.mjs` — GitHub Pages 정적 출력 생성
 
-## Development status
-Repository initialization only. Existing deployed source, AI bindings, CI and production deployment require verification.
+교육 대시보드에서 수련생별 이전·현재 숙련도, 교육 목표, 관찰 기록과 검토용 성장 결과지를 확인할 수 있습니다. 공개 사이트에는 쓰기 기능이 없습니다.
+
+## 범위 및 출시 기준
+
+스포츠 교육, 기술 평가, 성장 결과지, 선수 육성, 상담, 게임과 스마트TV를 다룹니다. 메이크에듀의 출결 및 매출 기능은 제외합니다. 실제 수련생 정보와 인증 정보의 저장소 커밋을 금지합니다. 도장 운영 출시 전 권한, 복원, 접근성, 실기기 검증을 완료해야 합니다.
