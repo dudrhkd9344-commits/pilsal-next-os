@@ -186,6 +186,7 @@ get('command-form').addEventListener('submit',async event=>{
       });
     } else message(result.message,'response',result.results,result.trace,result.source);
   } catch (error) {
+    if (!input.value) input.value = text;
     message(error.name === 'QuotaExceededError' ? '저장 공간이 부족합니다. 이번 요청은 저장되지 않았습니다.' : error.message,'response');
   } finally {
     submit.disabled = false;
@@ -298,6 +299,8 @@ modelButton.onclick = async ()=>{
   importEpoch++;
   submit.disabled = true;
   undo.disabled = true;
+  modelButton.disabled = true;
+  modelButton.textContent = '일정을 해석하는 중…';
   let session;
   try {
     session = await model.create(modelOptions);
@@ -313,6 +316,8 @@ modelButton.onclick = async ()=>{
     message('기기 AI가 검증 가능한 일정 제안을 만들지 못했습니다. '+error.message,'response');
   } finally {
     session?.destroy();
+    modelButton.disabled = false;
+    modelButton.textContent = '기기 AI로 일정 해석';
     submit.disabled = false;
     undo.disabled = false;
   }
