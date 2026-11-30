@@ -1,3 +1,4 @@
+import {analyzeEducation} from '../src/education-store.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomBytes} from 'node:crypto';
@@ -69,13 +70,21 @@ test('real HTTP auth, concurrent writes, role isolation, rollback, and file-back
     const {entries} = await (await access(0)).json();
     assert.deepEqual(entries.map(entry=>entry.role),['coach','viewer']);
     assert.equal((await access(3,'dojo-b',entries[0].id)).status,404);
+    assert.equal((await fetch(origin+'/work-modules/education-store.mjs')).status,200);
+    assert.equal((await fetch(origin+'/work-modules/command-ui.mjs')).status,404);
+    const coachRecord = {...first,evaluations:[...first.evaluations,{id:'today-eval',student:'v-1',course:'basics',skill:'step',day:'2026-11-30',status:'mastered'}]};
+    assert.equal((await call(1,'dojo-a','PUT',{revision:3,payload:coachRecord})).status,200);
+    const ownerRecord = (await (await call(0)).json()).document;
+    assert.equal(analyzeEducation(ownerRecord,'v-1','basics','2026-11-30').report.metrics.after.percent,25);
     assert.equal((await access(0,'dojo-a',entries[0].id)).status,200);
+    assert.equal((await call(1,'dojo-a','PUT',{revision:4,payload:first})).status,401);
+    assert.equal((await call(0,'dojo-a','POST',{revision:4,restore:1})).headers.get('etag'),'"5"');
     assert.equal((await call(1)).status,401);
     store.close();
     store=openSnapshots(path);
     assert.equal((await call(1)).status,401);
     assert.equal((await (await access(0)).json()).entries[0].revoked,true);
-    assert.deepEqual(await (await call(2)).json(),{revision:3,document:first,role:'viewer'});
+    assert.deepEqual(await (await call(2)).json(),{revision:5,document:first,role:'viewer'});
     assert.deepEqual(await (await call(3,'dojo-b')).json(),{revision:0,document:document([]),role:'owner'});
   } finally {
     await new Promise(resolve=>server.close(resolve));

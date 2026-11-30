@@ -1,3 +1,4 @@
+import {educationAssets} from '../src/education-assets.mjs';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
@@ -9,6 +10,7 @@ const operatorAssets = new Map([
   ['/operator.mjs','operator.mjs','text/javascript']
 ].map(([route,file,type])=>[route,{type,content:readFileSync(new URL('./operator/'+file,import.meta.url))}]));
 
+const workModules = new Set(['education-store.mjs','report-draft.mjs','growth.mjs','domain.mjs','student-memory.mjs']);
 const maxBody = 5_000_000;
 const digest = token => createHash('sha256').update(token).digest();
 
@@ -55,7 +57,9 @@ export function createSnapshotServer(store,config) {
       res.end(JSON.stringify(payload));
     };
     try {
-      const asset = operatorAssets.get(req.url);
+      const moduleName = req.url.startsWith('/work-modules/') && req.url.slice('/work-modules/'.length);
+      const workModule = workModules.has(moduleName) && educationAssets.get(moduleName);
+      const asset = operatorAssets.get(req.url) ?? (workModule && workModule.type.startsWith('text/javascript') ? workModule : null);
       if (asset && req.method === 'GET') {
         res.setHeader('Content-Type',asset.type+'; charset=utf-8');
         res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
