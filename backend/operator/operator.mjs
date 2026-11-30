@@ -13,6 +13,7 @@ function clearReview() {
 function closeSession() {
   session = undefined;
   current = undefined;
+  element('student-search').value = '';
   clearReview();
   element('records').hidden = true;
   element('file').value = '';
@@ -27,7 +28,7 @@ async function request(path = '',options = {},resource = 'education') {
   const data = await response.json();
   if (!response.ok) {
     if (response.status === 401) closeSession();
-    if (response.status === 409) current = undefined;
+    if (response.status === 409) { current = undefined; clearReview(); }
     throw Error(data.error);
   }
   return {data,etag:response.headers.get('ETag')};
@@ -145,7 +146,10 @@ options(evaluation.elements.rating,Object.entries(ratings));
 evaluation.elements.date.value = today();
 function renderGrowth() {
   const student = current?.data.document.students.find(row=>row.id===students.value);
+  const previousSkill = evaluation.elements.skill.value;
   options(evaluation.elements.skill,Object.entries(courses[course.value].skills));
+  if (Object.hasOwn(courses[course.value].skills,previousSkill)) evaluation.elements.skill.value = previousSkill;
+  renderQueue();
   evaluation.hidden = !student || current.data.role==='viewer';
   element('print').disabled = !student;
   element('growth-student').textContent = student ? '가상 수련생 #'+student.number+' · '+courses[course.value].name : '수련생을 선택하세요.';
@@ -158,13 +162,30 @@ function renderGrowth() {
   element('growth-summary').textContent = count ? result.report.summary : '기준일까지 저장된 평가가 없습니다.';
   element('growth-count').textContent = count ? '현재 숙련도 '+after.percent+'%'+(result.hasComparison?' · 이전 '+before.percent+'%':'') : '';
 }
+function matchingStudents(data) {
+  const query = element('student-search').value.trim();
+  return data.document.students.filter(row=>String(row.number).includes(query)).sort((a,b)=>a.number-b.number);
+}
+function evaluatedStudents(data) {
+  return new Set(data.document.evaluations.filter(row=>row.course===course.value && row.skill===evaluation.elements.skill.value && row.day===evaluation.elements.date.value).map(row=>row.student));
+}
+function renderQueue() {
+  if (!current) return;
+  const evaluated = evaluatedStudents(current.data);
+  const matches = matchingStudents(current.data);
+  element('evaluation-queue').textContent = '선택 기술·날짜 기준 · 검색 결과 '+matches.length+'명 중 '+matches.filter(row=>!evaluated.has(row.id)).length+'명 미평가';
+}
 function renderEducation(data) {
   const previous = students.value;
-  options(students,data.document.students.map(student=>[student.id,'가상 수련생 #'+student.number]));
-  if (data.document.students.some(student=>student.id===previous)) students.value = previous;
+  const matches = matchingStudents(data);
+  options(students,matches.map(student=>[student.id,'가상 수련생 #'+student.number]));
+  if (previous) students.value = matches.some(student=>student.id===previous) ? previous : '';
   element('enroll').hidden = data.role==='viewer';
   renderGrowth();
 }
+element('student-search').oninput = () => { if (current) renderEducation(current.data); };
+evaluation.elements.skill.onchange = renderQueue;
+evaluation.elements.date.onchange = renderQueue;
 students.onchange = renderGrowth;
 course.onchange = renderGrowth;
 element('print').onclick = () => window.print();
@@ -178,6 +199,7 @@ element('enroll').onsubmit = handle(async event=>{
   const form = new FormData(event.target);
   const id = crypto.randomUUID();
   const data = await saveRecord('students',{id,number:Number(form.get('number')),age:Number(form.get('age')),joined:today()});
+  element('student-search').value = '';
   renderEducation(data);
   students.value = id;
   renderGrowth();
@@ -186,10 +208,39 @@ element('enroll').onsubmit = handle(async event=>{
 });
 evaluation.onsubmit = handle(async event=>{
   const form = new FormData(event.target);
+  const advance = event.submitter?.value === 'next';
   const day = form.get('date');
   if (day > today()) throw Error('평가 날짜는 오늘 또는 이전이어야 합니다.');
   const data = await saveRecord('evaluations',{id:crypto.randomUUID(),student:students.value,course:course.value,skill:form.get('skill'),status:form.get('rating'),day});
   renderEducation(data);
   element('summary').textContent = '버전 '+data.revision+' · '+summarize(data.document);
-  status('기술 평가를 서버에 저장했습니다.');
+  if (advance) {
+    const evaluated = evaluatedStudents(data);
+    const next = matchingStudents(data).find(student=>!evaluated.has(student.id));
+    if (next) {
+      students.value = next.id;
+      renderGrowth();
+      evaluation.elements.rating.focus();
+      status('저장했습니다. 다음 미평가 수련생 #'+next.number+'을 열었습니다.');
+      return;
+    }
+    status('저장했습니다. 검색 결과에 미평가 수련생이 없습니다.');
+  } else status('기술 평가를 서버에 저장했습니다.');
 });
+
+// Refresh the shared report while the page is visible and no confirmation is open.
+setInterval(async ()=>{
+  if (document.hidden || busy || pending || !current) return;
+  busy = true;
+  try {
+    const latest = await request();
+    if (current.etag !== latest.etag) {
+      current = latest;
+      renderEducation(latest.data);
+      element('summary').textContent = '버전 '+latest.data.revision+' · '+summarize(latest.data.document);
+      status('서버에 저장된 최신 평가를 반영했습니다.');
+    }
+  } catch (error) {
+    status(error.message);
+  } finally { busy = false; }
+},10000);

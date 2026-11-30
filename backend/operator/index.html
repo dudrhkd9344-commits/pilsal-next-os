@@ -14,10 +14,10 @@
 <section id="records" hidden><h2>서버 교육 기록</h2><p id="summary"></p>
 <div class="actions"><button id="refresh">최신 버전 조회</button><button id="export">JSON 내려받기</button><button id="disconnect">접속 종료</button></div>
 <section aria-labelledby="work-title"><h3 id="work-title">수련생 평가와 성장 결과지</h3>
-<label>수련생<select id="student"></select></label>
+<p id="evaluation-queue"></p><label>수련생 번호 검색<input id="student-search" type="search" inputmode="numeric"></label><label>수련생<select id="student"></select></label>
 <form id="enroll"><label>가상 수련생 번호<input name="number" required type="number" min="1" max="999999"></label><label>나이<input name="age" required type="number" min="5" max="99"></label><button>가상 수련생 등록</button></form>
 <label>과정<select id="course"></select></label>
-<form id="evaluate"><label>기술<select name="skill"></select></label><label>숙련 상태<select name="rating"></select></label><label>평가 날짜<input name="date" required type="date"></label><button>기술 평가 저장</button></form>
+<form id="evaluate"><label>기술<select name="skill"></select></label><label>숙련 상태<select name="rating"></select></label><label>평가 날짜<input name="date" required type="date"></label><button>기술 평가 저장</button> <button id="save-next" value="next">저장 후 다음 미평가 수련생</button></form>
 <div id="growth"><h4>성장 결과지 · 지도자 검토용</h4><p id="growth-student"></p><p id="growth-summary"></p><p id="growth-count"></p></div><button id="print" type="button">결과지 인쇄 / PDF</button></section>
 <form id="replace" hidden><h3>교육 백업 반영</h3><label>가상 교육 백업 JSON<input id="file" type="file" accept=".json,application/json" required></label><button>반영 내용 확인</button></form>
 <form id="recover" hidden><h3>이전 버전 복원</h3><label>복원할 버전<select id="revision" required></select></label><button>복원 내용 확인</button></form>
