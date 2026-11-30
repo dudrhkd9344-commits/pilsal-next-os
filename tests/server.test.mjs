@@ -8,6 +8,9 @@ test('local demo HTTP flow',async()=>{
  const base='http://127.0.0.1:'+s.address().port;
  const home=await fetch(base);assert.equal(home.status,200);
  const start=await home.text();
+ assert.match(start,/href="\.\/reports\/demo\/"><strong>성장 결과지 보기/);
+ const command = await (await fetch(base+'/education/command.html')).text();
+ assert.match(command,/href="\.\.\/reports\/demo\/"><strong>성장 결과지 보기/);
  assert.match(start,/<h1>업무 명령<\/h1>/);
  assert.match(start,/href="\.\/dashboard\.html"/);
  const dashboard=await (await fetch(base+'/dashboard.html')).text();

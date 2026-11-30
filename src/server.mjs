@@ -48,7 +48,7 @@ export function createDemoServer(){
   const selected = students.find(({ slug }) => path === `/reports/${slug}/` || path === `/reports/${slug}`);
   if (path === '/') {
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
-   return res.end(educationAssets.get('command.html').content.toString().replace(/(href|src)="\.\//g,'$1="./education/').replace('href="../dashboard.html"','href="./dashboard.html"').replace('href="../"','href="./"'));
+   return res.end(educationAssets.get('command.html').content.toString().replace(/(href|src)="\.\//g,'$1="./education/').replace('href="../reports/demo/"','href="./reports/demo/"').replace('href="../dashboard.html"','href="./dashboard.html"').replace('href="../"','href="./"'));
   }
   if (selected || path === '/dashboard.html') {
    res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});

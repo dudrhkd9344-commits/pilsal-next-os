@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>업무 명령 | PILSAL NEXT OS</title>
-<link rel="stylesheet" href="./design.css?v=performance1"><link rel="stylesheet" href="./command.css?v=org3">
+<link rel="stylesheet" href="./design.css?v=performance1"><link rel="stylesheet" href="./command.css?v=easy1">
 <script type="module" src="./theme.mjs"></script><script type="module" src="./command-ui.mjs?v=org3"></script>
 </head><body class="app-shell">
 <aside class="rail"><a class="wordmark" href="../"><span class="wordmark-mark" aria-hidden="true">P</span><span>PILSAL<small>NEXT OS</small></span></a>
@@ -10,6 +10,14 @@
 <main class="content">
 <div class="topline"><span class="kicker">PILSAL COMMAND CENTER</span><span class="environment" id="model-state">가상 데이터 · 모델 확인 중</span></div>
 <header class="heading"><h1>업무 명령</h1><p>일정과 평가를 기록하세요. 같은 대화에서 일정의 시간과 공지 초안도 이어서 요청할 수 있습니다.</p></header>
+<nav class="easy-start panel" aria-labelledby="easy-start-title">
+<h2 id="easy-start-title">무엇을 할까요?</h2>
+<div class="easy-links">
+<a href="../reports/demo/"><strong>성장 결과지 보기</strong><span>예시 결과지에서 배운 기술과 다음 목표 보기</span></a>
+<a href="./#schedule"><strong>수련 일정 보기</strong><span>어떤 수업이 있는지 달력에서 보기</span></a>
+<a href="./"><strong>선생님용 기록</strong><span>수련생 등록과 기술 평가</span></a>
+<a href="#command-form"><strong>채팅으로 입력하기</strong><span>일정과 평가 기록을 문장으로 입력</span></a>
+</div></nav>
 <div class="command-layout">
 <section class="panel composer" aria-label="대화형 업무 입력">
 <div class="chat-tools"><button type="button" id="new-chat">새 채팅</button><button type="button" id="local-model" hidden>기기 AI로 일정 해석</button></div>
